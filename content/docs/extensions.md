@@ -99,7 +99,9 @@ mote.registerTool({
 });
 
 mote.on("before_tool", (ev) => {
-  if (ev.tool !== "run_command" || typeof ev.args?.command !== "string") return { block: false };
+  if (ev.tool !== "run_command" || !ev.args || typeof ev.args.command !== "string") {
+    return { block: false };
+  }
   const cmd = ev.args.command;
   if (cmd.includes("git push") && (cmd.includes("--force") || cmd.includes(" -f"))) {
     return { block: true, reason: "git_guard: force push is disabled by team policy" };

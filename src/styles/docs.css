@@ -1275,12 +1275,14 @@
     border-right: 1px solid var(--line);
     padding: 20px 20px 28px;
     transform: translateX(-104%);
-    transition: transform 0.4s var(--ease-out);
+    visibility: hidden;
+    transition: transform 0.4s var(--ease-out), visibility 0.4s;
     overflow-y: auto;
     box-shadow: none;
   }
   .docs-sidebar.is-open {
     transform: none;
+    visibility: visible;
     box-shadow: 24px 0 60px rgba(21, 19, 16, 0.22);
   }
   .docs-sidebar .sidebar-head {
