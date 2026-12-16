@@ -1,0 +1,367 @@
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/assets/fonts/instrument-serif-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/assets/fonts/instrument-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/assets/fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Serif SC";
+  src: url("/assets/fonts/noto-serif-sc-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Serif SC";
+  src: url("/assets/fonts/noto-serif-sc-900.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --paper: #f3efe6;
+  --white: #fdfcf9;
+  --ink: #151310;
+  --ink-2: #3b3630;
+  --muted: #6d665c;
+  --line: #d7cfc0;
+  --red: #c7000b;
+  --red-deep: #8d0007;
+  --display: "Instrument Serif", "Noto Serif SC", serif;
+  --sans: "Instrument Sans", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.nf {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  min-height: 620px;
+  isolation: isolate;
+  overflow: hidden;
+}
+.nf-noise {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+.nf::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image: linear-gradient(rgba(21, 19, 16, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(21, 19, 16, 0.045) 1px, transparent 1px);
+  background-size: 76px 76px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000, transparent 78%);
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000, transparent 78%);
+}
+.nf-sun {
+  position: absolute;
+  z-index: -1;
+  width: min(58vw, 680px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -46%);
+  background: radial-gradient(circle at 36% 30%, rgba(255, 122, 98, 0.55), rgba(224, 42, 30, 0.24) 38%, rgba(199, 0, 11, 0.08) 62%, transparent 72%);
+  filter: blur(6px);
+  pointer-events: none;
+}
+.nf-orbit {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  border: 1px dashed rgba(199, 0, 11, 0.3);
+  pointer-events: none;
+}
+.nf-orbit-a {
+  width: 72vw;
+  height: 28vw;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -54%) rotate(-18deg);
+}
+.nf-orbit-b {
+  width: 96vw;
+  height: 40vw;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -54%) rotate(-18deg);
+  border-color: rgba(21, 19, 16, 0.16);
+}
+
+.nf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(1320px, 100% - 48px);
+  margin: 0 auto;
+  padding-top: 26px;
+  position: relative;
+  z-index: 2;
+}
+.nf-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1;
+}
+.nf-brand img {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px -4px rgba(90, 20, 14, 0.35);
+}
+.nf-brand > span:first-of-type {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+  line-height: 0.85;
+}
+.nf-brand i {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: #9b9386;
+}
+.nf-brand-sub {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.nf-nav {
+  display: flex;
+  gap: 28px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.nf-nav a {
+  transition: color 0.2s;
+}
+.nf-nav a:hover {
+  color: var(--red);
+}
+
+.nf-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+  padding: 20px 24px;
+}
+.nf-inner {
+  text-align: center;
+  max-width: 680px;
+}
+.nf-kicker {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--red);
+}
+.nf-code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.02em;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(7rem, 21vw, 17rem);
+  line-height: 0.82;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+  margin: 12px 0 8px;
+  user-select: none;
+}
+.nf-orb {
+  display: inline-grid;
+  place-items: center;
+  width: 0.66em;
+  height: 0.66em;
+  border-radius: 50%;
+  font-size: 0.34em;
+  letter-spacing: 0;
+  font-family: var(--sans);
+  color: #fff;
+  background: radial-gradient(circle at 32% 28%, #ff7b62 0%, #e63022 32%, #c7000b 66%, #8c0007 100%);
+  box-shadow: 0 26px 54px -22px rgba(199, 0, 11, 0.65), inset 0 2px 0 rgba(255, 255, 255, 0.25);
+  margin: 0 0.04em;
+  animation: orbBreath 5s ease-in-out infinite alternate;
+}
+@keyframes orbBreath {
+  from {
+    transform: scale(1) rotate(0deg);
+  }
+  to {
+    transform: scale(1.06) rotate(10deg);
+  }
+}
+.nf-inner h2 {
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-weight: 900;
+  font-size: clamp(1.5rem, 3.2vw, 2.3rem);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  margin: 0 0 12px;
+}
+.nf-inner p {
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: var(--ink-2);
+  max-width: 30em;
+  margin: 0 auto 28px;
+}
+.nf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.nf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(21, 19, 16, 0.18);
+  background: rgba(253, 252, 249, 0.6);
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s, border-color 0.2s, color 0.2s;
+}
+.nf-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--ink);
+  background: var(--white);
+}
+.nf-btn-red {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff9f2;
+  box-shadow: 0 12px 26px -14px rgba(199, 0, 11, 0.65);
+}
+.nf-btn-red:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff9f2;
+}
+.nf-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 28px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.nf-links a {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 2px;
+  transition: color 0.2s, border-color 0.2s;
+}
+.nf-links a:hover {
+  color: var(--red);
+  border-color: var(--red);
+}
+.nf-links span {
+  color: var(--red);
+  font-size: 9px;
+}
+.nf-foot {
+  display: flex;
+  justify-content: space-between;
+  width: min(1320px, 100% - 48px);
+  margin: 0 auto;
+  padding: 0 0 22px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  position: relative;
+  z-index: 2;
+}
+
+@media (max-width: 640px) {
+  .nf-head {
+    width: calc(100% - 32px);
+    padding-top: 18px;
+  }
+  .nf-nav {
+    gap: 16px;
+    font-size: 12.5px;
+  }
+  .nf-brand-sub,
+  .nf-brand i {
+    display: none;
+  }
+  .nf-brand img {
+    width: 32px;
+    height: 32px;
+  }
+  .nf-brand > span:first-of-type {
+    font-size: 26px;
+  }
+  .nf-foot {
+    width: calc(100% - 32px);
+    padding-bottom: 16px;
+  }
+  .nf-orbit {
+    display: none;
+  }
+  .nf-sun {
+    width: 96vw;
+    max-width: 420px;
+    transform: translate(-50%, -48%);
+  }
+}

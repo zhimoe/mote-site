@@ -1,0 +1,17 @@
+{
+  "name": "mote-website",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Official website for Mote and MoteDesk — mote.zhi.moe",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs",
+    "fonts": "node scripts/build-fonts.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "marked": "^15.0.6",
+    "shiki": "^3.0.0"
+  }
+}
