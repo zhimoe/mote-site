@@ -8,7 +8,7 @@ updated: 2026-12-16
 
 MoteDesk 是面向开发者的原生 Agent 桌面工作台：以 [Mote](/docs/architecture/) 为内核，MyGo 提供原生窗口与 IPC，Go 宿主负责工作区、会话、Git、终端、规则、技能、MCP 与自动化，WebView 承载 React 19 界面。**运行时不依赖 Node.js。**
 
-![MoteDesk 对话、审批与 Git 改动界面](/assets/shots/changes.webp "MoteDesk 浅色界面：对话、写入审批与逐文件 Diff 同屏")
+![MoteDesk 对话与审批界面](/assets/shots/chat.webp "MoteDesk 浅色界面：工具时间线、计划看板、写入审批与上下文面板")
 
 ## 设计语言
 

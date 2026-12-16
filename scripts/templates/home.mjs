@@ -518,7 +518,7 @@ export function homeBody({ codePanes }) {
           ${tourTabs}
         </div>
         <div class="tour-stage">
-          <figure class="tour-window" id="tour-panel" role="tabpanel" aria-live="polite">
+          <figure class="tour-window" id="tour-panel" role="tabpanel" aria-labelledby="tour-tab-chat" aria-live="polite" tabindex="0">
             <div class="window-bar">
               <span class="window-lights" aria-hidden="true"><i></i><i></i><i></i></span>
               <span class="window-title" data-tour-title>${esc(TOUR_DATA[0].windowTitle)}</span>

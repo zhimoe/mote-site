@@ -173,7 +173,7 @@ function buildSearchIndex(pages, renderedBySlug) {
 function fullPage({ headOpts, active, body }) {
   return `<!doctype html>
 ${head(headOpts)}
-<body class="page-${headOpts.page}">
+<body id="top" class="page-${headOpts.page}">
 ${header(active)}
 ${body}
 ${footer()}

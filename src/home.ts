@@ -428,6 +428,8 @@ function initTour() {
       if (on && focus) tab.focus();
     });
     imgs.forEach((img) => img.classList.toggle("is-active", img.dataset.tourImg === id));
+    const panel = root.querySelector<HTMLElement>("#tour-panel");
+    if (panel) panel.setAttribute("aria-labelledby", `tour-tab-${id}`);
     if (titleEl) titleEl.textContent = item.windowTitle;
     if (countEl) countEl.textContent = `[ ${item.num} / ${total} ]`;
     if (indexEl) indexEl.textContent = `[ ${item.num} / ${total} ]`;

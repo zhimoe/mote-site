@@ -278,7 +278,7 @@ function initTocSpy() {
   let ticking = false;
   const update = () => {
     ticking = false;
-    const offset = window.innerWidth > 960 ? 136 : 110;
+    const offset = window.innerWidth > 960 ? 160 : 116;
     let current = heads[0];
     for (const h of heads) {
       if (h.getBoundingClientRect().top <= offset) current = h;
