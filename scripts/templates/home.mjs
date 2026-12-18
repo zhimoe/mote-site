@@ -7,14 +7,14 @@ import { esc, sparkSvg, windowBar } from "../layout.mjs";
 
 export const ORBIT_DATA = [
   {
-    id: "desk",
+    id: "bench",
     x: 122,
     y: 108,
-    label: "MoteDesk",
+    label: "MoteBench",
     sub: "桌面工作台",
     idx: "01",
     cat: "SURFACE / 桌面",
-    title: "MoteDesk",
+    title: "MoteBench",
     en: "The desk, built around the kernel.",
     desc: "原生桌面工作台。MyGo 打开系统窗口，React 19 承载界面，Go 宿主管理标签、文件、Git、终端与自动化；每个工作区按需拉起独立的 mote serve，只监听 127.0.0.1 并使用随机令牌。",
     points: [
@@ -22,9 +22,9 @@ export const ORBIT_DATA = [
       "CodeMirror 6 编辑器、PTY 终端与逐 Hunk 暂存",
       "技能、MCP、规则、定时任务全部可视化配置",
     ],
-    code: "MOTE_DESK_MOTE=/path/to/mote   # 可选：覆盖内置 runtime",
+    code: "MOTE_BENCH_MOTE=/path/to/mote   # 可选：覆盖内置 runtime",
     link: "/docs/desktop/",
-    linkLabel: "阅读 MoteDesk 指南",
+    linkLabel: "阅读 MoteBench 指南",
   },
   {
     id: "tui",
@@ -175,11 +175,11 @@ export const TOUR_DATA = [
     title: "对话与审批",
     tabSub: "流式思考、工具时间线、审批与结构化提问",
     img: "/assets/shots/chat.webp",
-    alt: "MoteDesk 对话界面：工具调用、计划看板、写入审批卡片与上下文面板",
+    alt: "MoteBench 对话界面：工具调用、计划看板、写入审批卡片与上下文面板",
     caption:
       "Agent 的每一步都摊开在时间线上：思考、工具调用、计划进度。需要你拍板时，审批卡片给出工具、风险、原因与 Diff 预览——允许一次、本会话始终允许，或者拒绝。",
     chips: ["审批卡片", "计划看板", "队列 · 插话"],
-    windowTitle: "MoteDesk — aurora",
+    windowTitle: "MoteBench — aurora",
   },
   {
     id: "changes",
@@ -187,11 +187,11 @@ export const TOUR_DATA = [
     title: "Git 与改动",
     tabSub: "工作区变更、会话快照、逐文件与逐 Hunk 暂存",
     img: "/assets/shots/changes.webp",
-    alt: "MoteDesk 更改面板：文件变更列表、Diff 预览、暂存与提交操作",
+    alt: "MoteBench 更改面板：文件变更列表、Diff 预览、暂存与提交操作",
     caption:
       "工作区变更、会话快照 Diff、逐文件 Stage 与逐 Hunk 暂存都在右侧面板。提交、回退、开 PR，不必离开任务现场；没有 Git 的项目也能审阅 Mote 的会话快照。",
     chips: ["逐 Hunk 暂存", "会话快照 Diff", "创建 PR"],
-    windowTitle: "MoteDesk — changes",
+    windowTitle: "MoteBench — changes",
   },
   {
     id: "files",
@@ -199,11 +199,11 @@ export const TOUR_DATA = [
     title: "文件与编辑器",
     tabSub: "CodeMirror 6 多标签、文件树与工作区搜索",
     img: "/assets/shots/files.webp",
-    alt: "MoteDesk 文件面板：文件树与 CodeMirror 编辑器中的 TypeScript 代码",
+    alt: "MoteBench 文件面板：文件树与 CodeMirror 编辑器中的 TypeScript 代码",
     caption:
       "CodeMirror 6 驱动多标签编辑器，懒加载文件树、语法高亮、乐观并发校验与 ⌘S 保存。CSV / TSV 自动切换表格视图，二进制文件给出信息卡片。",
     chips: ["多标签编辑器", "乐观锁", "表格视图"],
-    windowTitle: "MoteDesk — files",
+    windowTitle: "MoteBench — files",
   },
   {
     id: "agents",
@@ -211,11 +211,11 @@ export const TOUR_DATA = [
     title: "子代理与产物",
     tabSub: "查看报告、实时引导、停止与产物预览",
     img: "/assets/shots/agents.webp",
-    alt: "MoteDesk 子代理面板：子代理报告与会话，可继续引导或停止",
+    alt: "MoteBench 子代理面板：子代理报告与会话，可继续引导或停止",
     caption:
       "子代理在右侧拥有独立会话：读它的报告、实时引导或停止。产物中心统一管理 Markdown、JSON 与生成文件，预览、下载、复制一步到位。",
     chips: ["子代理会话", "实时引导", "产物中心"],
-    windowTitle: "MoteDesk — agents",
+    windowTitle: "MoteBench — agents",
   },
   {
     id: "palette",
@@ -223,11 +223,11 @@ export const TOUR_DATA = [
     title: "命令面板与自动化",
     tabSub: "⌘K 统一检索、Cron 自动化与托盘常驻",
     img: "/assets/shots/palette.webp",
-    alt: "MoteDesk 命令面板：按分组展示新建任务、切换终端、打开设置等命令",
+    alt: "MoteBench 命令面板：按分组展示新建任务、切换终端、打开设置等命令",
     caption:
       "⌘K 一次检索命令、会话、文件名与正文；Cron 自动化在关窗后继续驻留托盘运行；技能、MCP、规则、模型与权限，全部可视化配置并写回同一份 Mote 配置。",
     chips: ["⌘K 命令面板", "Cron 自动化", "托盘常驻"],
-    windowTitle: "MoteDesk — palette",
+    windowTitle: "MoteBench — palette",
   },
 ];
 
@@ -355,17 +355,17 @@ export function homeBody({ codePanes }) {
       <div class="hero-copy">
         <p class="hero-meta">
           <span class="pill pill-red"><i class="pill-dot" aria-hidden="true"></i>MOTE ${SITE.moteVersion}</span>
-          <span class="pill">MOTEDESK ${SITE.deskVersion}</span>
+          <span class="pill">MOTEBENCH ${SITE.benchVersion}</span>
           <span class="hero-meta-text mono">GO ${SITE.goVersion} · TERMINAL / DESKTOP / WEB</span>
         </p>
         <h1 class="hero-title" id="hero-title">
           <span class="title-line"><span class="title-inner">一粒微尘，</span><span class="title-star" aria-hidden="true">✦</span></span>
           <span class="title-line"><span class="title-inner">落成<em>整个</em>工作台。</span></span>
         </h1>
-        <p class="hero-lede">Mote 是用 Go 写成的 Agent 运行时，MoteDesk 是长在它上面的原生桌面工作台。同一颗内核：在终端里雷厉风行，也能把对话、Diff、终端、Git 与自动化，安静地摆进一张桌面。</p>
+        <p class="hero-lede">Mote 是用 Go 写成的 Agent 运行时，MoteBench 是长在它上面的原生桌面工作台。同一颗内核：在终端里雷厉风行，也能把对话、Diff、终端、Git 与自动化，安静地摆进一张桌面。</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="/docs/quickstart/" data-magnetic>开始使用 <span class="btn-arrow" aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost" href="#workbench" data-magnetic>探索 MoteDesk <span class="btn-arrow" aria-hidden="true">↓</span></a>
+          <a class="btn btn-ghost" href="#workbench" data-magnetic>探索 MoteBench <span class="btn-arrow" aria-hidden="true">↓</span></a>
         </div>
         <ul class="hero-facts" aria-label="支持平台与模型">
           <li><strong>macOS</strong> arm64</li>
@@ -383,9 +383,9 @@ export function homeBody({ codePanes }) {
         <span class="hero-spark hero-spark-a" aria-hidden="true">${sparkSvg()}</span>
         <span class="hero-spark hero-spark-b" aria-hidden="true">${sparkSvg()}</span>
 
-        <figure class="hero-window" id="hero-window" aria-label="MoteDesk 浅色界面预览">
-          ${windowBar("MoteDesk — aurora", "macOS · 1.0")}
-          <img src="/assets/shots/changes.webp" width="1512" height="786" alt="MoteDesk 浅色界面：对话与审批卡片、Git 文件列表和逐行 Diff 并列展示" fetchpriority="high" decoding="async">
+        <figure class="hero-window" id="hero-window" aria-label="MoteBench 浅色界面预览">
+          ${windowBar("MoteBench — aurora", "macOS · 1.0")}
+          <img src="/assets/shots/changes.webp" width="1512" height="786" alt="MoteBench 浅色界面：对话与审批卡片、Git 文件列表和逐行 Diff 并列展示" fetchpriority="high" decoding="async">
         </figure>
 
         <div class="float-card float-terminal" aria-hidden="true">
@@ -494,7 +494,7 @@ export function homeBody({ codePanes }) {
         </div>
         <div class="figure">
           <span class="figure-num serif">0</span>
-          <div class="figure-copy"><strong>Node 运行时</strong><p>MoteDesk 运行时不依赖 Node.js；构建前端时才需要 Node 20+。</p></div>
+          <div class="figure-copy"><strong>Node 运行时</strong><p>MoteBench 运行时不依赖 Node.js；构建前端时才需要 Node 20+。</p></div>
         </div>
       </div>
     </div>
@@ -505,16 +505,16 @@ export function homeBody({ codePanes }) {
   <section class="section section--white workbench" id="workbench" aria-labelledby="workbench-title">
     <div class="container">
       <header class="section-head">
-        <span class="kicker">02 / 工作台 <em>MOTEDESK</em></span>
+        <span class="kicker">02 / 工作台 <em>MOTEBENCH</em></span>
         <h2 id="workbench-title" data-reveal>一块屏幕，<br>接管从想法到<em class="serif">合并</em>的距离。</h2>
         <div class="section-side" data-reveal>
           <p>以 Mote 为内核，MyGo 提供原生窗口，React 19 承载界面。不是把网页塞进壳里：工作区、会话桥、Git、PTY、检查点与定时调度，都由 Go 宿主直接托底。</p>
-          <a class="link-arrow" href="/docs/desktop/">MoteDesk 完整指南 <span aria-hidden="true">→</span></a>
+          <a class="link-arrow" href="/docs/desktop/">MoteBench 完整指南 <span aria-hidden="true">→</span></a>
         </div>
       </header>
 
       <div class="tour" data-tour-root>
-        <div class="tour-tabs" role="tablist" aria-label="MoteDesk 功能导览" aria-orientation="vertical">
+        <div class="tour-tabs" role="tablist" aria-label="MoteBench 功能导览" aria-orientation="vertical">
           ${tourTabs}
         </div>
         <div class="tour-stage">

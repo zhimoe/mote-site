@@ -205,10 +205,10 @@ const HOME_JSONLD = {
     },
     {
       "@type": "SoftwareApplication",
-      name: "MoteDesk",
+      name: "MoteBench",
       applicationCategory: "DeveloperApplication",
       operatingSystem: "macOS, Windows",
-      softwareVersion: SITE.deskVersion,
+      softwareVersion: SITE.benchVersion,
       description: "以 Mote 为内核的原生 Agent 桌面工作台。",
     },
   ],
@@ -231,7 +231,7 @@ function notFoundPage() {
 <body class="nf">
   <div class="nf-noise" aria-hidden="true"></div>
   <header class="nf-head">
-    <a class="nf-brand" href="/"><img src="/assets/brand/mark-96.png" width="40" height="40" alt=""><span>mote</span><i>/</i><span class="nf-brand-sub">MoteDesk</span></a>
+    <a class="nf-brand" href="/"><img src="/assets/brand/mark-96.png" width="40" height="40" alt=""><span>mote</span><i>/</i><span class="nf-brand-sub">MoteBench</span></a>
     <nav class="nf-nav" aria-label="主导航"><a href="/">首页</a><a href="/docs/">文档</a><a href="/source/">Source</a></nav>
   </header>
   <main class="nf-main">
@@ -248,11 +248,11 @@ function notFoundPage() {
         <a class="nf-btn" href="/docs/">翻开文档</a>
       </div>
       <nav class="nf-links" aria-label="常用入口">
-        <a href="/#workbench">MoteDesk 工作台</a><span>✦</span><a href="/docs/quickstart/">快速开始</a><span>✦</span><a href="/source/">Source 导览</a>
+        <a href="/#workbench">MoteBench 工作台</a><span>✦</span><a href="/docs/quickstart/">快速开始</a><span>✦</span><a href="/source/">Source 导览</a>
       </nav>
     </div>
   </main>
-  <footer class="nf-foot"><span>© ${year} MOTE × MOTEDESK</span><span>ONLY LIGHT · mote.zhi.moe</span></footer>
+  <footer class="nf-foot"><span>© ${year} MOTE × MOTEBENCH</span><span>ONLY LIGHT · mote.zhi.moe</span></footer>
 </body>
 </html>
 `;
@@ -323,19 +323,19 @@ go build -o bin/mote-gateway ./cmd/mote-gateway
 ./bin/mote doctor
 ./bin/mote serve --port 4096`,
       }),
-      codeDesk: codeWindow({
+      codeBench: codeWindow({
         lang: "bash",
-        title: "build-mote-desk.sh",
+        title: "build-mote-bench.sh",
         meta: "NODE 20+ · MYGO",
-        code: `# 需要 Go 1.27+、Node.js 20+、Git 与 MoteDesk 仓库访问权限
+        code: `# 需要 Go 1.27+、Node.js 20+、Git 与 MoteBench 仓库访问权限
 ./scripts/package-runtime.sh --os darwin --arch arm64
 (cd webapp && npm install && npm run build)
 
-./scripts/build-macos.sh          # MoteDesk.app + DMG
-./scripts/build-windows-amd64.sh  # MoteDesk.exe + NSIS 安装包
+./scripts/build-macos.sh          # MoteBench.app + DMG
+./scripts/build-windows-amd64.sh  # MoteBench.exe + NSIS 安装包
 
 # 开发运行
-MOTE_DESK_MOTE=/abs/path/to/mote/bin/mote go run .`,
+MOTE_BENCH_MOTE=/abs/path/to/mote/bin/mote go run .`,
       }),
       codeVerify: codeWindow({
         lang: "bash",
@@ -369,7 +369,7 @@ done`,
     headOpts: {
       title: "文档 · 把一粒微尘用到极致",
       description:
-        "Mote 与 MoteDesk 完整文档：快速开始、桌面工作台、终端 TUI、配置与沙箱、HTTP API、Go/Python SDK、多租户网关与架构。",
+        "Mote 与 MoteBench 完整文档：快速开始、桌面工作台、终端 TUI、配置与沙箱、HTTP API、Go/Python SDK、多租户网关与架构。",
       path: "/docs/",
       page: "docs",
       css: assets["css:docs"],
@@ -435,7 +435,7 @@ ${urls
   writeFile("CNAME", `${SITE.domain}\n`);
   writeFile(".nojekyll", "");
 
-  const llms = `# Mote × MoteDesk
+  const llms = `# Mote × MoteBench
 
 > ${SITE.description}
 
@@ -443,14 +443,14 @@ ${urls
 - 文档：${SITE.url}/docs/
 - 源码导览：${SITE.url}/source/
 - GitHub：${SITE.github}
-- 最新版本：Mote ${SITE.moteVersion}（${SITE.latestRelease}），MoteDesk ${SITE.deskVersion}（内测阶段）
+- 最新版本：Mote ${SITE.moteVersion}（${SITE.latestRelease}），MoteBench ${SITE.benchVersion}（内测阶段）
 
 ## 关键事实
 
 - Mote 是用 Go 1.27 写成的 Agent 运行时，支持 DeepSeek、OpenAI、Anthropic 与 OpenAI 兼容端点。
 - 入口：TUI（mote）、headless CLI（mote -p）、HTTP/SSE/WS（mote serve）、ACP（mote acp）、JSON-RPC（mote rpc）、Go/Python SDK、多租户网关（mote-gateway）。
 - 安全：审批模式 auto / yolo 与只读 plan；deny > ask > allow；macOS Seatbelt 与 Linux bubblewrap + prlimit 沙箱；Windows 无原生 OS 沙箱；文件快照回退；工作树隔离子代理。
-- MoteDesk：以 Mote 为内核的原生桌面工作台（MyGo + React 19 + Go 宿主），运行时不依赖 Node.js；macOS 13+ arm64 与 Windows x64；1.0.0 内测中，源码暂未公开。
+- MoteBench：以 Mote 为内核的原生桌面工作台（MyGo + React 19 + Go 宿主），运行时不依赖 Node.js；macOS 13+ arm64 与 Windows x64；1.0.0 内测中，源码暂未公开。
 - Mote 运行时不需要 Node.js；内置 MoeJS 纯 Go 插件运行时与 Codemode。
 - 公开仓库 zhimoe/mote 暂未附带 LICENSE 文件。
 

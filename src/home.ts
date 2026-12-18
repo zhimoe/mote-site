@@ -336,7 +336,7 @@ function initOrbit() {
   }
   const byId = new Map(nodes.map((n) => [n.id, n]));
   if (!byId.size) return;
-  let current = "desk";
+  let current = "bench";
   const reduced = prefersReducedMotion();
 
   const applyActive = (id: string) => {
@@ -373,14 +373,14 @@ function initOrbit() {
   };
 
   document.querySelectorAll<HTMLElement>("[data-node]").forEach((b) => {
-    b.addEventListener("click", () => select(b.dataset.node || "desk"));
+    b.addEventListener("click", () => select(b.dataset.node || "bench"));
   });
-  applyActive("desk");
+  applyActive("bench");
   (detail as HTMLElement).dataset.idx = "01";
 }
 
 /* ========================================================================== */
-/* Tour · MoteDesk screenshots                                                 */
+/* Tour · MoteBench screenshots                                                 */
 /* ========================================================================== */
 
 interface TourItem {

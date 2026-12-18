@@ -141,7 +141,7 @@ const moduleDetail = (m, idx) => `
     <a class="link-arrow" href="${m.href}" target="_blank" rel="noreferrer">在 GitHub 查看 <span aria-hidden="true">↗</span></a>
   </div>`;
 
-export function sourceBody({ codeBuild, codeVerify, codeDesk }) {
+export function sourceBody({ codeBuild, codeVerify, codeBench }) {
   const treeButtons = REPO_MODULES.map(
     (m, i) => `
       <button class="repo-node${i === 0 ? " is-active" : ""}" type="button" data-module="${m.id}" aria-pressed="${i === 0 ? "true" : "false"}">
@@ -219,8 +219,8 @@ export function sourceBody({ codeBuild, codeVerify, codeDesk }) {
         <span class="kicker">01 / 仓库 <em>TWO REPOSITORIES</em></span>
         <h2 id="repos-title" data-reveal>引擎公开，<br>桌面端<em class="serif">正在长成。</em></h2>
         <div class="section-side" data-reveal>
-          <p>Mote 与 MoteDesk 是两个仓库、同一颗内核。引擎、协议、SDK 与网关都在公开仓库里；桌面端的源码与安装包目前处于内测阶段。</p>
-          <a class="link-arrow" href="/docs/desktop/">MoteDesk 指南 <span aria-hidden="true">→</span></a>
+          <p>Mote 与 MoteBench 是两个仓库、同一颗内核。引擎、协议、SDK 与网关都在公开仓库里；桌面端的源码与安装包目前处于内测阶段。</p>
+          <a class="link-arrow" href="/docs/desktop/">MoteBench 指南 <span aria-hidden="true">→</span></a>
         </div>
       </header>
       <div class="repo-cards">
@@ -242,22 +242,22 @@ export function sourceBody({ codeBuild, codeVerify, codeDesk }) {
             <div class="rc-tags mono"><span>v${SITE.moteVersion}</span><span>3 个二进制</span><span>Go + Python</span></div>
           </div>
         </article>
-        <article class="repo-card repo-card--desk" data-reveal>
+        <article class="repo-card repo-card--bench" data-reveal>
           <div class="rc-head"><span class="rc-status mono"><i class="dot dot-ink"></i>PRIVATE · 内测阶段</span><span class="rc-lang mono">MYGO · REACT 19</span></div>
           <div class="rc-body">
-            <h3 class="serif">mote-desk</h3>
+            <h3 class="serif">mote-bench</h3>
             <p class="rc-sub">原生桌面宿主 · WebView 界面 · 打包脚本</p>
             <p class="rc-desc">以 Mote 为内核、MyGo 打开原生窗口的桌面工作台。Go 宿主负责工作区、Git、PTY、检查点、调度与 IPC；React 19 前端承载对话、编辑器与工具面板。</p>
             <ul class="rc-list">
               <li>宿主 Go：约 7,500 行 — 会话桥、Git、终端、搜索、调度、审计</li>
               <li>前端 React + TypeScript：约 23,000 行 — CodeMirror 6、xterm.js</li>
               <li>打包：macOS 13+ arm64 DMG、Windows x64 安装包（NSIS）</li>
-              <li>当前版本 MoteDesk ${SITE.deskVersion} · 源码与安装包暂未公开发布</li>
+              <li>当前版本 MoteBench ${SITE.benchVersion} · 源码与安装包暂未公开发布</li>
             </ul>
           </div>
           <div class="rc-foot">
             <a class="rc-link rc-link--muted" href="/docs/desktop/#构建与打包"><span class="mono">阅读桌面端架构与构建说明</span><span class="rc-arrow" aria-hidden="true">→</span></a>
-            <div class="rc-tags mono"><span>${SITE.deskVersion}</span><span>macOS · Windows</span><span>内测</span></div>
+            <div class="rc-tags mono"><span>${SITE.benchVersion}</span><span>macOS · Windows</span><span>内测</span></div>
           </div>
         </article>
       </div>
@@ -303,7 +303,7 @@ export function sourceBody({ codeBuild, codeVerify, codeDesk }) {
         <div class="build-copy" data-reveal>
           <div class="build-step"><span class="bs-num mono">01</span><div><strong>克隆并构建</strong><p>Go 1.27+ 与 Git 即可。三个入口分别对应交互终端、独立服务与多租户网关。</p></div></div>
           <div class="build-step"><span class="bs-num mono">02</span><div><strong>登录与自检</strong><p>支持 DeepSeek、OpenAI、Anthropic 与 OpenAI 兼容端点；<code>mote doctor</code> 检查 provider、沙箱与工具。</p></div></div>
-          <div class="build-step"><span class="bs-num mono">03</span><div><strong>从源码到桌面</strong><p>MoteDesk 构建前端需要 Node.js 20+；打包脚本会内置所选平台的 Mote runtime，并生成 DMG 或 NSIS 安装包。</p></div></div>
+          <div class="build-step"><span class="bs-num mono">03</span><div><strong>从源码到桌面</strong><p>MoteBench 构建前端需要 Node.js 20+；打包脚本会内置所选平台的 Mote runtime，并生成 DMG 或 NSIS 安装包。</p></div></div>
           <div class="build-reqs mono">
             <span>GO 1.27+</span><span>GIT</span><span>NODE 20+（仅桌面构建）</span><span>MACOS 13+ / WINDOWS X64</span>
           </div>
@@ -313,13 +313,13 @@ export function sourceBody({ codeBuild, codeVerify, codeDesk }) {
             <span class="build-pane-label mono">MOTE — BUILD</span>
             ${codeBuild}
           </div>
-          <div class="build-pane" data-build-pane="desk">
-            <span class="build-pane-label mono">MOTEDESK — PACKAGE</span>
-            ${codeDesk}
+          <div class="build-pane" data-build-pane="bench">
+            <span class="build-pane-label mono">MOTEBENCH — PACKAGE</span>
+            ${codeBench}
           </div>
           <div class="build-switch" role="tablist" aria-label="切换构建说明">
             <button class="build-switch-btn is-active" type="button" data-build-tab="mote" aria-selected="true">Mote 内核</button>
-            <button class="build-switch-btn" type="button" data-build-tab="desk" aria-selected="false">MoteDesk 桌面端</button>
+            <button class="build-switch-btn" type="button" data-build-tab="bench" aria-selected="false">MoteBench 桌面端</button>
           </div>
         </div>
       </div>

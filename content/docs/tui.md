@@ -6,7 +6,7 @@ en: TERMINAL TUI
 updated: 2026-12-16
 ---
 
-`mote` 打开交互式 TUI。命令只在单行输入以 `/` 开头时触发；`@path` 和图片附件会随下一次普通 prompt 发送。TUI 与 MoteDesk、Web Terminal、HTTP API 共享同一个引擎与会话存储。
+`mote` 打开交互式 TUI。命令只在单行输入以 `/` 开头时触发；`@path` 和图片附件会随下一次普通 prompt 发送。TUI 与 MoteBench、Web Terminal、HTTP API 共享同一个引擎与会话存储。
 
 ## 启动
 

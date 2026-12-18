@@ -33,7 +33,7 @@ function sidebar(activeSlug = "") {
   ).join("")}
   <div class="sidebar-foot">
     <a href="/source/" class="sidebar-source">Source <span aria-hidden="true">↗</span></a>
-    <p class="mono">MOTE ${SITE.moteVersion} · MOTEDESK ${SITE.deskVersion}</p>
+    <p class="mono">MOTE ${SITE.moteVersion} · MOTEBENCH ${SITE.benchVersion}</p>
   </div>
 </aside>`;
 }
@@ -61,11 +61,11 @@ export function docsHomeBody(pages) {
   const entryCards = [
     {
       num: "01",
-      en: "MOTEDESK",
+      en: "MOTEBENCH",
       title: "我想用桌面工作台",
-      desc: "多标签会话、Git 与编辑器、PTY 终端、自动化与托盘常驻。先读 MoteDesk 指南，或直接看快捷键。",
+      desc: "多标签会话、Git 与编辑器、PTY 终端、自动化与托盘常驻。先读 MoteBench 指南，或直接看快捷键。",
       href: "/docs/desktop/",
-      cta: "打开 MoteDesk 指南",
+      cta: "打开 MoteBench 指南",
     },
     {
       num: "02",
@@ -119,7 +119,7 @@ export function docsHomeBody(pages) {
             <span class="dbs-text"><strong>搜索文档</strong><small>命令、配置项、API 与概念</small></span>
             <kbd class="mono">⌘K</kbd>
           </button>
-          <div class="docs-versions mono"><span><i class="dot dot-red"></i>MOTE ${SITE.moteVersion}</span><span>MOTEDESK ${SITE.deskVersion}</span><span>GO ${SITE.goVersion}+</span></div>
+          <div class="docs-versions mono"><span><i class="dot dot-red"></i>MOTE ${SITE.moteVersion}</span><span>MOTEBENCH ${SITE.benchVersion}</span><span>GO ${SITE.goVersion}+</span></div>
         </div>
       </div>
     </div>

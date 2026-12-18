@@ -54,7 +54,7 @@ Mote 的默认值偏向安全：工作区内容需要显式信任，子进程默
 /trust deny       拒绝
 ```
 
-也可以运行 `mote trust`、传入 `--trust`，或在 MoteDesk 的工作区菜单 / 对话横幅中信任。项目指令可来自 `MOTE.md`、`AGENTS.md`、`AGENTS.override.md` 或 `CLAUDE.md`；MoteDesk 的 Rules 面板会显示 32 KB 预算与加载顺序。
+也可以运行 `mote trust`、传入 `--trust`，或在 MoteBench 的工作区菜单 / 对话横幅中信任。项目指令可来自 `MOTE.md`、`AGENTS.md`、`AGENTS.override.md` 或 `CLAUDE.md`；MoteBench 的 Rules 面板会显示 32 KB 预算与加载顺序。
 
 ## 工具权限与审批
 

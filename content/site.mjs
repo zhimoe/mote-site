@@ -6,9 +6,9 @@ export const SITE = {
   domain: "mote.zhi.moe",
   url: "https://mote.zhi.moe",
   description:
-    "Mote 是用 Go 写成的 Agent 运行时，MoteDesk 是长在它上面的原生桌面工作台。同一颗内核：终端、桌面、编辑器、服务端与 SDK 共享工具、审批、沙箱、会话与回退。",
+    "Mote 是用 Go 写成的 Agent 运行时，MoteBench 是长在它上面的原生桌面工作台。同一颗内核：终端、桌面、编辑器、服务端与 SDK 共享工具、审批、沙箱、会话与回退。",
   moteVersion: "2.0.2",
-  deskVersion: "1.0.0",
+  benchVersion: "1.0.0",
   goVersion: "1.27",
   github: "https://github.com/zhimoe/mote",
   releases: "https://github.com/zhimoe/mote/releases",
@@ -32,8 +32,8 @@ export const DOC_GROUPS = [
   },
   {
     label: "桌面工作台",
-    en: "MOTEDESK",
-    items: [{ slug: "desktop", href: "/docs/desktop/", title: "MoteDesk 指南" }],
+    en: "MOTEBENCH",
+    items: [{ slug: "desktop", href: "/docs/desktop/", title: "MoteBench 指南" }],
   },
   {
     label: "使用 Mote",

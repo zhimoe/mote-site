@@ -1,12 +1,12 @@
 # mote.zhi.moe
 
-Official website for **Mote** (Go agent runtime) and **MoteDesk** (native desktop workbench) — light only, by design.
+Official website for **Mote** (Go agent runtime) and **MoteBench** (native desktop workbench) — light only, by design.
 
 Live at [mote.zhi.moe](https://mote.zhi.moe/).
 
 ## What's here
 
-- **首页** (`/`) — interactive hero (Canvas mote field + real MoteDesk screenshots), kernel orbit map, MoteDesk workbench tour, interactive trust deck, integration tabs.
+- **首页** (`/`) — interactive hero (Canvas mote field + real MoteBench screenshots), kernel orbit map, MoteBench workbench tour, interactive trust deck, integration tabs.
 - **文档** (`/docs/`) — 12 hand-written guides with client-side search (`⌘K`), sticky TOC, mobile drawer, syntax highlighting and callouts.
 - **Source** (`/source/`) — repo dossier, module explorer, build/verify instructions and release info.
 
@@ -62,7 +62,7 @@ public/                brand icons, screenshots (WebP), fonts, 404.css, og.png
   ```
 
   The fonts are committed under `public/assets/fonts/`, so deploys do not need Python or network access.
-- Screenshots are real captures of the MoteDesk interface (in-browser demo host) stored in `public/assets/shots/`.
+- Screenshots are real captures of the MoteBench interface (in-browser demo host) stored in `public/assets/shots/`.
 
 ## Deploy
 

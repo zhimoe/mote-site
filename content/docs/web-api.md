@@ -6,7 +6,7 @@ en: WEB TERMINAL & API
 updated: 2026-12-16
 ---
 
-`mote serve` 是一个单进程服务：内嵌 Web Terminal、HTTP API、SSE 与同源 WebSocket。HTTP 客户端与 MoteDesk、TUI 使用同一套会话引擎，事件带递增 `seq` 并支持断线续传。
+`mote serve` 是一个单进程服务：内嵌 Web Terminal、HTTP API、SSE 与同源 WebSocket。HTTP 客户端与 MoteBench、TUI 使用同一套会话引擎，事件带递增 `seq` 并支持断线续传。
 
 ## 启动和认证
 

@@ -1,14 +1,14 @@
 ---
-title: MoteDesk 指南
+title: MoteBench 指南
 description: 原生桌面工作台的设计语言、界面导航、会话与代码工作流、扩展配置、快捷键与打包架构。
 group: 桌面工作台
-en: MOTEDESK
+en: MOTEBENCH
 updated: 2026-12-16
 ---
 
-MoteDesk 是面向开发者的原生 Agent 桌面工作台：以 [Mote](/docs/architecture/) 为内核，MyGo 提供原生窗口与 IPC，Go 宿主负责工作区、会话、Git、终端、规则、技能、MCP 与自动化，WebView 承载 React 19 界面。**运行时不依赖 Node.js。**
+MoteBench 是面向开发者的原生 Agent 桌面工作台：以 [Mote](/docs/architecture/) 为内核，MyGo 提供原生窗口与 IPC，Go 宿主负责工作区、会话、Git、终端、规则、技能、MCP 与自动化，WebView 承载 React 19 界面。**运行时不依赖 Node.js。**
 
-![MoteDesk 对话与审批界面](/assets/shots/chat.webp "MoteDesk 浅色界面：工具时间线、计划看板、写入审批与上下文面板")
+![MoteBench 对话与审批界面](/assets/shots/chat.webp "MoteBench 浅色界面：工具时间线、计划看板、写入审批与上下文面板")
 
 ## 设计语言
 
@@ -47,13 +47,13 @@ MoteDesk 是面向开发者的原生 Agent 桌面工作台：以 [Mote](/docs/ar
 
 工作区变更列表、分支切换与新建、提交历史、统一 Diff 查看、逐文件 Stage / Unstage、逐 Hunk Stage / Discard、Revert、Commit staged / Commit all，以及通过 `gh` 创建 PR。无 Git 的项目自动回退到 Mote 的会话快照 Diff。
 
-![MoteDesk 更改面板：逐文件与逐 Hunk 暂存](/assets/shots/changes.webp "Git 中心：文件级暂存、Diff 与提交")
+![MoteBench 更改面板：逐文件与逐 Hunk 暂存](/assets/shots/changes.webp "Git 中心：文件级暂存、Diff 与提交")
 
 ### 文件浏览器与编辑器
 
 懒加载文件树、多标签、CodeMirror 6 语法高亮、脏状态与 `Cmd/Ctrl+S` 保存、乐观并发 revision 校验、重命名 / 删除 / 新建、二进制识别、CSV / TSV 表格视图与 Reveal。
 
-![MoteDesk 文件面板与 CodeMirror 编辑器](/assets/shots/files.webp "文件面板：文件树与 CodeMirror 6 编辑器")
+![MoteBench 文件面板与 CodeMirror 编辑器](/assets/shots/files.webp "文件面板：文件树与 CodeMirror 6 编辑器")
 
 ### 工作区搜索与隔离任务
 
@@ -82,7 +82,7 @@ MoteDesk 是面向开发者的原生 Agent 桌面工作台：以 [Mote](/docs/ar
 - **Extensions**：浏览器与网页抓取配置、内置 `agent-browser` 状态检测、插件列表与运行时能力矩阵。
 - **命令面板（⌘K）**：命令、会话（本地 + 全文检索）、文件（名称 + 行内容）与工作区统一检索，全键盘操作。
 
-![MoteDesk 命令面板](/assets/shots/palette.webp "⌘K：命令、会话、文件与工作区统一检索")
+![MoteBench 命令面板](/assets/shots/palette.webp "⌘K：命令、会话、文件与工作区统一检索")
 
 ### 诊断与审计
 
@@ -110,7 +110,7 @@ MoteDesk 是面向开发者的原生 Agent 桌面工作台：以 [Mote](/docs/ar
 ## 架构
 
 ```text
-┌──────────────────────────── MoteDesk (MyGo native app) ────────────────────────────┐
+┌──────────────────────────── MoteBench (MyGo native app) ────────────────────────────┐
 │  WebView (React 19 + Vite + CodeMirror + xterm)                                     │
 │      │  window.mygo.call("Desktop.*")   ▲ sessionEvent / terminalData / imageDrop   │
 │      ▼                                   │                                          │
@@ -124,8 +124,8 @@ MoteDesk 是面向开发者的原生 Agent 桌面工作台：以 [Mote](/docs/ar
 
 - 每个工作区按需启动独立的 `mote serve` 进程（随机端口 + 随机 Bearer Token，仅监听 `127.0.0.1`），`--exit-on-stdin-close` 保证应用退出时优雅关闭。
 - 宿主通过 SSE 订阅会话事件并转发给 WebView；连接断开后按游标自动重连，游标过期时触发前端快照重载。
-- 绑定二进制优先顺序：设置页指定路径 → `MOTE_DESK_MOTE` → 安装包内置 runtime（首次启动自动解压）→ `PATH` 中的 `mote`。
-- 应用数据目录：macOS `~/Library/Application Support/MoteDesk`，Windows `%APPDATA%\MoteDesk`，可用 `MOTE_DESK_DATA_DIR` 覆盖。
+- 绑定二进制优先顺序：设置页指定路径 → `MOTE_BENCH_MOTE` → 安装包内置 runtime（首次启动自动解压）→ `PATH` 中的 `mote`。
+- 应用数据目录：macOS `~/Library/Application Support/MoteBench`，Windows `%APPDATA%\MoteBench`，可用 `MOTE_BENCH_DATA_DIR` 覆盖。
 
 ## 构建与打包
 
@@ -139,12 +139,12 @@ MoteDesk 是面向开发者的原生 Agent 桌面工作台：以 [Mote](/docs/ar
 cd webapp && npm install && npm run build && cd ..
 
 # 3. 开发运行
-MOTE_DESK_MOTE=/abs/path/to/mote/bin/mote go run .
+MOTE_BENCH_MOTE=/abs/path/to/mote/bin/mote go run .
 
 # 4. macOS 应用与 DMG
 ./scripts/build-macos.sh
 
-# 5. Windows x64（MoteDesk.exe + NSIS 安装包；MOTE_SKIP_INSTALLER=1 只生成便携目录）
+# 5. Windows x64（MoteBench.exe + NSIS 安装包；MOTE_SKIP_INSTALLER=1 只生成便携目录）
 ./scripts/build-windows-amd64.sh
 ```
 
@@ -166,7 +166,7 @@ cd webapp && npm run dev
 ```
 
 > [!NOTE]
-> MoteDesk 1.0.0 目前处于内测阶段，仓库与安装包尚未公开发布。本页描述的界面与截图来自真实前端构建与内置演示宿主。
+> MoteBench 1.0.0 目前处于内测阶段，仓库与安装包尚未公开发布。本页描述的界面与截图来自真实前端构建与内置演示宿主。
 
 ## 安全说明
 

@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Official website for Mote and MoteDesk — mote.zhi.moe",
+  "description": "Official website for Mote and MoteBench — mote.zhi.moe",
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs && node scripts/serve.mjs",

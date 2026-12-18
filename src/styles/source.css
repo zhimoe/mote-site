@@ -301,7 +301,7 @@
   box-shadow: var(--shadow-md);
   border-color: var(--line-ink);
 }
-.repo-card--desk {
+.repo-card--bench {
   background: #f6f1e8;
 }
 .rc-head {

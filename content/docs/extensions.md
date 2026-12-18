@@ -31,7 +31,7 @@ and include a short verification checklist.
 ```
 
 > [!TIP]
-> 在 MoteDesk 的「技能与 MCP」里可以搜索、筛选、新建与编辑技能，并浏览自定义命令；改动会写回同一份配置目录。
+> 在 MoteBench 的「技能与 MCP」里可以搜索、筛选、新建与编辑技能，并浏览自定义命令；改动会写回同一份配置目录。
 
 ## MCP：连接外部工具
 

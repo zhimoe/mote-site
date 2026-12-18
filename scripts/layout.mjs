@@ -101,7 +101,7 @@ export function header(active = "home") {
       <img class="brand-mark" src="/assets/brand/mark-96.png" width="36" height="36" alt="">
       <span class="brand-name">mote</span>
       <span class="brand-slash" aria-hidden="true">/</span>
-      <span class="brand-sub">MoteDesk</span>
+      <span class="brand-sub">MoteBench</span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开菜单">
       <span class="nav-toggle-label">菜单</span>
@@ -114,12 +114,12 @@ export function header(active = "home") {
 </header>
 <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
   <div class="mobile-menu-inner">
-    <p class="mobile-menu-kicker mono">MOTE × MOTEDESK — NAVIGATION</p>
+    <p class="mobile-menu-kicker mono">MOTE × MOTEBENCH — NAVIGATION</p>
     <nav class="mobile-links" aria-label="移动端导航">
         ${mobileLinks}
     </nav>
     <div class="mobile-menu-foot mono">
-      <span>MOTE ${SITE.moteVersion} · MOTEDESK ${SITE.deskVersion}</span>
+      <span>MOTE ${SITE.moteVersion} · MOTEBENCH ${SITE.benchVersion}</span>
       <span>mote.zhi.moe</span>
     </div>
   </div>
@@ -137,7 +137,7 @@ export function footer() {
           <img class="brand-mark" src="/assets/brand/mark-96.png" width="38" height="38" alt="">
           <span class="brand-name">mote</span>
           <span class="brand-slash" aria-hidden="true">/</span>
-          <span class="brand-sub">MoteDesk</span>
+          <span class="brand-sub">MoteBench</span>
         </a>
         <p class="footer-tagline">一粒微尘，一整个工作台。<br>同一颗内核，落在终端、桌面与你的产品里。</p>
         <span class="footer-light mono"><i aria-hidden="true"></i>ONLY LIGHT · 本站没有深色模式</span>
@@ -146,14 +146,14 @@ export function footer() {
         <div class="footer-col">
           <h3 class="mono">产品 / PRODUCT</h3>
           <a href="/#kernel">Mote 内核</a>
-          <a href="/#workbench">MoteDesk 工作台</a>
+          <a href="/#workbench">MoteBench 工作台</a>
           <a href="/#trust">边界与安全</a>
           <a href="/#surfaces">接入形态</a>
         </div>
         <div class="footer-col">
           <h3 class="mono">文档 / DOCS</h3>
           <a href="/docs/quickstart/">快速开始</a>
-          <a href="/docs/desktop/">MoteDesk 指南</a>
+          <a href="/docs/desktop/">MoteBench 指南</a>
           <a href="/docs/tui/">终端 TUI</a>
           <a href="/docs/configuration/">配置与沙箱</a>
         </div>
@@ -167,7 +167,7 @@ export function footer() {
       </div>
     </div>
     <div class="footer-bottom mono">
-      <span>© ${year} MOTE × MOTEDESK</span>
+      <span>© ${year} MOTE × MOTEBENCH</span>
       <span class="footer-bottom-mid">${sparkSvg("footer-spark")} mote.zhi.moe</span>
       <a href="#top" class="back-top">回到顶部 <span aria-hidden="true">↑</span></a>
     </div>
@@ -175,7 +175,7 @@ export function footer() {
 </footer>`;
 }
 
-export function windowBar(title = "MoteDesk — aurora", meta = "macOS · 1.0") {
+export function windowBar(title = "MoteBench — aurora", meta = "macOS · 1.0") {
   return `<div class="window-bar">
   <span class="window-lights" aria-hidden="true"><i></i><i></i><i></i></span>
   <span class="window-title">${esc(title)}</span>
