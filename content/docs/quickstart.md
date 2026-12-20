@@ -1,15 +1,15 @@
 ---
 title: 快速开始
-description: 从下载或构建开始，登录模型、跑通第一次对话，再启动 Web Terminal 或进入 MoteBench 桌面工作台。
+description: 从下载或构建开始，登录模型、准备共享运行环境、跑通第一次对话，再启动 Web Terminal 或进入 MoteBench 桌面工作台。
 group: 开始
 en: QUICKSTART
-updated: 2026-12-16
+updated: 2026-12-20
 ---
 
 Mote 有两种日常形态：**终端里的 `mote`** 与 **桌面上的 MoteBench**。二者共享同一颗内核、同一份配置与同一套会话存储。这一页帮你在几分钟内跑通第一条指令。
 
 > [!NOTE]
-> 当前 Mote 版本为 **2.0.2**，需要 Go 1.27 或更高版本；MoteBench 版本为 1.0.0，支持 macOS 13+（Apple Silicon）与 Windows x64。
+> 当前 Mote 版本为 **2.2.0**，需要 Go 1.27 或更高版本；MoteBench 版本为 **2.2.0**，支持 macOS 13+（Apple Silicon）与 Windows x64。
 
 ## 选择你的入口
 
@@ -25,7 +25,7 @@ Mote 有两种日常形态：**终端里的 `mote`** 与 **桌面上的 MoteBenc
 
 ### 下载预编译二进制
 
-在 [GitHub Releases](https://github.com/zhimoe/mote/releases/tag/v2.0.2) 下载对应平台的二进制与 `SHA256SUMS`：
+在 [GitHub Releases](https://github.com/zhimoe/mote/releases/tag/v2.2.0) 下载对应平台的二进制与 `SHA256SUMS`：
 
 | 平台 | 文件 |
 | --- | --- |
@@ -55,6 +55,16 @@ Mote 支持 DeepSeek、OpenAI、Anthropic 与任意 OpenAI 兼容端点。运行
 
 > [!TIP]
 > 配置目录遵循 `MOTE_CONFIG_DIR`，数据目录遵循 `MOTE_DATA_DIR`。想让 `mote` 在任意目录可用，把 `bin/mote` 加入 `PATH` 即可，下文统一写作 `mote`。
+
+### 开箱即用的运行环境与内置技能
+
+Mote 2.2 在 TUI、单次执行（`-p` / `run` / `exec`）与 `serve` 启动后，会在后台准备一份共享的 `<data_dir>/runtime` 环境，并把 Python、Node 与工具目录优先加入 Shell 的 `PATH`：
+
+- **Python 虚拟环境**（`runtime/python`）：优先用 `uv venv`，没有 `uv` 时用 `python3 -m venv`，预装 `pypdf`、`pdfplumber`、`python-docx`、`openpyxl`、`python-pptx`、`reportlab`、`Pillow`、`requests`、`httpx`、`pandas`、`numpy`、`matplotlib`。安装后与缓存命中时都会用 `-I` 隔离解释器校验模块。
+- **Node 前缀**（`runtime/node`）：仅在宿主同时有 `node` 与 `npm` 时准备，安装 `docx`、`pptxgenjs`、`xlsx` 并通过 `NODE_PATH` 暴露；缺少 Node 时保持可选。
+- **内置技能**：`pdf`、`docx`、`xlsx`、`pptx` 四个文档技能随 Mote 内嵌并物化到 `<data_dir>/builtin-skills/<version>`，自动出现在技能目录中；用户或工作区同名技能可覆盖内置技能。
+- **附加工具**：设置 `MOTE_TOOLS_DIR`（例如 MoteBench 随应用分发的 `tools/` 目录）后，`rg`、`fd`、`agent-browser` 会优先解析、注入 `PATH` 并在沙箱中只读挂载。
+- 设置 `MOTE_DISABLE_RUNTIME_ENV=1` 可关闭自动准备；沙箱只读挂载环境目录，仅 `runtime/cache` 可写。完整说明见 [配置、信任与沙箱](/docs/configuration/#共享运行环境与内置技能)。
 
 ## 第一次对话
 
@@ -98,16 +108,24 @@ mote serve --port 4096
 
 ## 进入 MoteBench
 
-MoteBench 1.0 目前处于内测阶段，源码与安装包尚未公开发布。若你已取得 `mote-bench` 仓库访问权限，可以按下面的步骤在本机构建；否则可以先阅读 [MoteBench 指南](/docs/desktop/) 了解界面与工作流。
+MoteBench 当前版本为 **2.2.0**（与 Mote 内核版本保持一致），支持 macOS 13+（Apple Silicon）与 Windows x64。仓库目前仍为私有；已发布的 [GitHub Release](https://github.com/zhimoe/mote-bench/releases/tag/v2.2.0) 提供：
 
-需要 Go 1.27+、Node.js 20+（仅构建前端）与 Git：
+| 平台 | 安装包 |
+| --- | --- |
+| macOS（Apple Silicon） | `mote-bench-2.2.0-arm64.dmg`（内含 `MoteBench.app`） |
+| Windows（x64） | `mote-bench-setup-2.2.0-amd64.exe`（NSIS 安装包） |
+| 校验 | `SHA256SUMS` |
+
+有 `mote-bench` 仓库访问权限的用户可直接下载安装包；其他用户可按下面的步骤从源码构建。macOS 安装包为 ad-hoc 签名，未做 Apple 公证，首次打开可能需要在“系统设置 > 隐私与安全性”中放行。
+
+需要 Go 1.27+、Node.js 20+（仅构建前端）与 Git，Mote 源码位于同级 `../mote`：
 
 ```sh
 # 1. 打包内置 Mote runtime（从 ../mote 读取二进制）
 ./scripts/package-runtime.sh --os darwin --arch arm64
 
-# 2. 构建前端并嵌进应用
-cd webapp && npm install && npm run build && cd ..
+# 2. 构建前端（输出到 webapp/dist/app/，通过 go:embed 打入应用）
+npm ci --prefix webapp && npm run build --prefix webapp
 
 # 3. 开发运行：可直接使用 ../mote/bin/mote 或内置 runtime
 MOTE_BENCH_MOTE=/abs/path/to/mote/bin/mote go run .
@@ -118,6 +136,8 @@ MOTE_BENCH_MOTE=/abs/path/to/mote/bin/mote go run .
 # 5. 打包 Windows x64（MoteBench.exe + mote-bench-setup-<version>-amd64.exe）
 ./scripts/build-windows-amd64.sh
 ```
+
+两个打包脚本会自动调用 `scripts/package-tools.sh`，把固定版本的 `rg` 与 `fd` 放入 `resources/<os>-<arch>/tools/`，连同 `agent-browser` 一起注入内置 Mote runtime 的 `PATH` 与 `MOTE_TOOLS_DIR`；Windows 脚本会在缺少预编译二进制时交叉编译内置 `mote.exe`。
 
 打包后的应用会优先使用设置页指定的 Mote 路径，其次读取 `MOTE_BENCH_MOTE`，再尝试安装包内置 runtime，最后回退到 `PATH` 中的 `mote`。
 

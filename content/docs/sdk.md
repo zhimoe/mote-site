@@ -1,12 +1,14 @@
 ---
-title: Go 与 Python SDK
-description: 在 Go 进程中直接嵌入 Mote 运行时，或用 Python 同步 / 异步 HTTP 客户端与子进程 RPC 客户端驱动同一套会话引擎。
+title: Go、Python 与 TypeScript SDK
+description: 在 Go 进程中直接嵌入 Mote 运行时，或用 Python / TypeScript 的 HTTP、SSE、子进程 RPC 与网关客户端驱动同一套会话引擎。
 group: 接入与部署
-en: GO & PYTHON SDK
-updated: 2026-12-16
+en: GO · PYTHON · TYPESCRIPT SDK
+updated: 2026-12-20
 ---
 
-两种嵌入方式：**Go SDK** 把运行时装进同一个进程；**Python SDK** 通过 `mote serve` 的 HTTP/SSE 接口，或把 `mote rpc` 作为子进程启动，零额外运行时依赖。
+三种嵌入方式：**Go SDK** 把运行时装进同一个进程；**Python SDK** 通过 `mote serve` 的 HTTP/SSE 接口，或把 `mote rpc` 作为子进程启动；**TypeScript SDK** 零运行时依赖，覆盖 HTTP/SSE、子进程 RPC 与网关客户端。SDK 版本随 Mote 发布同步（当前 `2.2.0`）。
+
+HTTP 事件对象原样透传 `queue_update.promoted_id` 与 `turn_start.user_message_id`：客户端可用它们升级队列项与乐观消息，并在持久历史到达后按 ID 去重（见 [Web Terminal 与 HTTP API](/docs/web-api/#排队重试与重连)）。
 
 ## Go：直接嵌入运行时
 
@@ -148,7 +150,34 @@ with MoteSubprocessClient(
     print(agent.doctor())
 ```
 
-`MoteSubprocessClient` 还提供 `steer`、`cancel`、`audit_list` 与带 `output_schema` 的 `run_turn`。审批回调只在原轮次存活期间有效。
+`MoteSubprocessClient` 还提供 `steer`、`cancel`、`audit_list` 与带 `output_schema` 的 `run_turn`。审批回调只在原轮次存活期间有效。Python 还提供面向 `mote-gateway` 的 `MoteGatewayClient`（注册 / 登录、工作区、会话、签名直传下载与审批代理）。
+
+## TypeScript SDK
+
+位于 `sdk/typescript`，零运行时依赖，要求 Node.js 20+（或具备 WHATWG `fetch` 与 Web Streams 的运行环境）。通用入口 `mote-sdk` 可在浏览器、Node、Deno、Bun 与边缘运行时使用；子进程客户端位于 `mote-sdk/rpc`。
+
+```sh
+npm install ./sdk/typescript
+```
+
+```ts
+import { MoteClient } from "mote-sdk";
+
+const client = new MoteClient("http://127.0.0.1:4096", { token });
+const session = await client.createSession({ title: "修复失败的测试" });
+
+const result = await client.run(session.id, "修复失败的测试并运行 go test", {
+  onEvent: (event) => console.log(event.type),
+  onApproval: (request) => request.risk_level === "read",
+  onAsk: () => "blue",
+});
+console.log(result.text, result.toolCalls, result.stopReason, result.trace);
+```
+
+- `MoteClient` 覆盖 `prompt`、`waitForTurn`、`queue` / `updateQueueItem` / `withdraw` / `clearQueue`、`retry` / `followup`、`steer` / `cancel`、会话管理、变更 / 回退 / 导出、子代理与文件接口；`streamEvents()` 支持 `lastEventId` 续传与指数退避重连，`run()` 在 `AbortSignal` 触发时默认取消服务端轮次。
+- `MoteRpcClient.start()` 启动 `mote rpc` 子进程：`initialize` / `runTurn` 与按会话路由的审批、提问、事件回调，支持并发运行不同会话。
+- `MoteGatewayClient` 覆盖网关注册 / 登录、租户成员、工作区配额、会话代理、队列与签名直传下载。
+- 错误类型：`MoteHTTPError`、`MoteRPCError`、`MoteStreamError`、`MoteProcessError`、`MoteTimeoutError`，均继承 `MoteError`。
 
 ## 怎么选
 
@@ -156,7 +185,8 @@ with MoteSubprocessClient(
 | --- | --- |
 | 与 Mote 同进程、需要自定义 Go 工具或模型 | Go SDK |
 | Web 后端 / 数据流水线，需要水平扩展与独立重启 | Python + `mote serve` HTTP/SSE |
-| 桌面应用或本地工具，不想管理服务端口 | Python + `mote rpc` 子进程 |
+| 前端、边缘运行时或 Node 服务 | TypeScript SDK（`mote-sdk`） |
+| 桌面应用或本地工具，不想管理服务端口 | Python / TypeScript + `mote rpc` 子进程 |
 | 编辑器集成 | ACP（见 [命令行与脚本](/docs/cli/)） |
 | 多租户、对象存储与容器隔离 | [多租户网关](/docs/gateway/) |
 
@@ -164,4 +194,4 @@ with MoteSubprocessClient(
 
 - [Web Terminal 与 HTTP API](/docs/web-api/)：接口契约与事件格式
 - [架构与安全](/docs/architecture/)：一轮请求如何执行
-- 仓库原文：[docs/sdk.md](https://github.com/zhimoe/mote/blob/main/docs/sdk.md)
+- 仓库原文：[docs/sdk.md](https://github.com/zhimoe/mote/blob/main/docs/sdk.md) · [TypeScript SDK README](https://github.com/zhimoe/mote/blob/main/sdk/typescript/README.md) · [Python SDK README](https://github.com/zhimoe/mote/blob/main/sdk/python/README.md)

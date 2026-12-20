@@ -1,12 +1,12 @@
 ---
 title: 终端 TUI
-description: 在终端里完成对话、审批、计划、审查、回退与后台子代理协作；slash 命令、权限模式、OSC 7501 与快捷操作速查。
+description: 在终端里完成对话、审批、计划、审查、回退与后台子代理协作；底部状态栏、slash 命令、权限模式、OSC 7501 与快捷操作速查。
 group: 使用 Mote
 en: TERMINAL TUI
-updated: 2026-12-16
+updated: 2026-12-20
 ---
 
-`mote` 打开交互式 TUI。命令只在单行输入以 `/` 开头时触发；`@path` 和图片附件会随下一次普通 prompt 发送。TUI 与 MoteBench、Web Terminal、HTTP API 共享同一个引擎与会话存储。
+`mote` 打开交互式 TUI。命令只在单行输入以 `/` 开头时触发；`@path` 和图片附件会随下一次普通 prompt 发送。TUI 与 MoteBench、Web Terminal、HTTP API 共享同一个引擎与会话存储。启动时会在后台准备共享 Python / Node 运行环境并发现内置 `pdf` / `docx` / `xlsx` / `pptx` 技能（见[配置、信任与沙箱](/docs/configuration/#共享运行环境与内置技能)）。
 
 ## 启动
 
@@ -21,11 +21,11 @@ mote tui --session ID "继续检查"   # 在恢复的会话中发送首条消息
 
 ## 帮助、上下文与项目初始化
 
-输入 `/` 查看补全，`/help` 浏览分组和快捷键；用 `/help coding` 查看一组命令，或用 `/help init` 查看单个命令用法。分组包括 `sessions`、`coding`、`models`、`extensions`、`system` 与 `shortcuts`。
+输入 `/` 查看补全，`/help` 浏览分组和快捷键；用 `/help coding` 查看一组命令，或用 `/help init` 查看单个命令用法，`/help agents`、`/help tasks` 与 `/help context` 提供主题详情。分组包括 `sessions`、`coding`、`models`、`extensions`、`system` 与 `shortcuts`，有自定义或插件命令时还有 `custom`。
 
 - `/context` 估算下一轮加入新问题之前的输入量，按指令、工具定义、对话与工具结果分列。
-- `/status` 查看累计用量、工作区、分支、provider / model、mode、sandbox、trust 与工具。
-- `/compact` 压缩较早的上下文；自动压缩会保留当前任务、最近一次纠偏与最近一组工具结果。
+- `/status` 查看累计用量、工作区、分支、provider / model、mode、sandbox、trust、工具与缓存命中率。
+- `/compact` 压缩较早的上下文；自动压缩使用结构化摘要模板并保留当前任务、最近一次纠偏与最近一组工具结果，连续失败达到阈值时熔断并报错。
 - `/init` 预览工作区根目录 `AGENTS.md` 的差异，`/init apply` 确认写入，`/init cancel` 丢弃。
 
 ## 权限模式
@@ -34,11 +34,49 @@ mote tui --session ID "继续检查"   # 在恢复的会话中发送首条消息
 
 | 模式 | 行为 |
 | --- | --- |
-| `auto` | 默认。自动放行读、工作区内写、系统临时目录新建文件和普通 Shell 命令；写入工作区外已有路径、敏感文件、破坏性命令、凭据访问和显式 ask 规则需要审批。 |
-| `yolo` | 跳过常规文件和命令审批；显式 deny/ask、protected path、危险命令黑名单、敏感文件与凭据访问、`browser eval/download` 仍拦截或要求确认；消费不可信输出后的执行与外部工具调用仍重新要求审批。 |
+| `auto` | 默认。自动放行读、工作区内写、系统临时目录新建文件和普通 Shell 命令；写入工作区外已有路径、敏感文件、破坏性命令、凭据访问和显式 ask 规则需要审批；`.git` 元数据写入硬拒绝。 |
+| `yolo` | 跳过常规文件和命令审批；显式 deny/ask、protected path、`.git` 元数据硬拒绝、危险命令黑名单、敏感文件与凭据访问、`browser eval/download` 仍拦截或要求确认；消费不可信输出后的执行与外部工具调用仍重新要求审批。 |
 | `plan` | 只读边界：写和执行直接拒绝。由 `/plan`、`/review` 进入，用 `/plan off` 或 `/plan approve` 恢复到进入前的 `auto` 或 `yolo`。 |
 
 模式随会话保存；用 `mote tui --session ID` 启动会加载当前分支。不保留 `auto-edit`、`read-only`、`full-auto` 等旧别名。
+
+## 底部状态栏
+
+TUI 底部使用统一的一行状态栏：左侧是模式、模型与推理强度、缩短后的工作区路径、Git 分支及可选徽标（运行中的后台任务 `N bg`、运行中的子代理 `N sub`、等待回答的 `N agent?`），右侧是上下文占比 `ctx N%`（70% 起警告色、90% 起错误色）与会话累计 `↑in ↓out tok`。
+
+```text
+● auto · deepseek-flash:high · …/code/mote (main) · 2 bg · 1 sub     ctx 12% · ↑12k ↓3.4k tok
+```
+
+状态栏保持单行不换行，窄终端按固定顺序降级：先移除提示文本，再缩短路径并移除分支，随后移除徽标与 token 用量，仅保留模式与模型，最终仍超宽时按显示宽度截断。页脚不重复品牌也不显示费用；累计用量、成本与缓存命中用 `/status` 查看。
+
+## 输入历史、设置与阅读态
+
+- **持久输入历史**：已接受的输入按 workspace 哈希保存在数据目录 `history/<sha256>.jsonl`（0600，默认最多 10,000 条 / 2 MiB），可用 `Ctrl+R` 增量搜索，可在 `/settings` 关闭或清空。
+- **`Ctrl+G` 外部编辑器**：使用 `$VISUAL` / `$EDITOR` 编辑当前草稿；编辑器失败或非零退出时保留原草稿。
+- **`/settings`**：集中查看与修改模型、推理强度、审批模式、思考显示、工具输出折叠、主题与输入历史开关，显示作用范围与生效时间；`s` 保存，`Esc` 零副作用取消。主题、折叠与历史开关写入数据目录 `ui.json`。
+- **`/transcript`**：打开冻结的只读 transcript 阅读态，可滚动、跳转用户消息、搜索与复制，不影响后台流式事件。
+- **`/queue`**：队列 picker 显示 revision、kind、文本 / 图片预览、入队时间与 ID，可编辑、撤回或清空；编辑时 Enter 保存、Esc 取消并保留队列。
+
+## 快捷键
+
+| 按键 | 行为 |
+| --- | --- |
+| `Enter` | 发送、接受补全；运行中插话（Steer） |
+| `Tab`（运行中） | 将当前输入排队为 follow-up（等同 `/queue <prompt>`） |
+| `Ctrl+J` / `Alt+Enter` / `Ctrl+Enter` | 插入换行 |
+| `Esc` / `Ctrl+C` | 中断当前轮次；`Ctrl+C` 清空草稿，再按退出 |
+| `PgUp` / `PgDn` / `Home` / `End` | 滚动 transcript |
+| `Tab` | 补全 `/` 命令或 `@` 文件路径 |
+| `Shift+Tab` | 在 `auto` / `yolo` 审批模式间切换 |
+| `Ctrl+O` / `Ctrl+T` | 展开或折叠输出 / 切换思考内容可见性 |
+| `Ctrl+V` / `Alt+V` | 粘贴剪贴板图片（Windows 使用 `Alt+V`） |
+| `↑` / `↓` | 多行输入中移动；首行 / 末行时浏览输入历史 |
+| `Ctrl+P` / `Ctrl+N` | 上一条 / 下一条输入历史 |
+| `Ctrl+R` | 搜索持久输入历史 |
+| `Ctrl+G` | 使用 `$VISUAL` / `$EDITOR` 编辑草稿 |
+| 鼠标拖拽 | 选择并复制 transcript 文本 |
+| `@path` / `!command` | 附加工作区文件 / 运行本地 shell 命令 |
 
 ## 会话与工作区命令
 
@@ -55,11 +93,26 @@ mote tui --session ID "继续检查"   # 在恢复的会话中发送首条消息
 | `/diff [staged\|path]` | 显示 `git diff` |
 | `/copy [last\|user\|tool\|selection\|code]` | 复制 transcript、选中文本或最近代码块 |
 | `/tools [+name\|-name\|reset]` | 列出或切换当前 session 的工具，选择按会话持久化 |
+| `/model [provider] [model]` | 查看或切换当前模型（随会话保存） |
+| `/thinking [level]` | 设置当前模型的推理强度 |
+| `/mode <auto\|yolo>` | 切换审批模式（只读规划使用 `/plan`） |
+| `/settings` | 集中查看 / 修改模型、推理强度、审批模式、思考显示、工具输出折叠、主题与输入历史 |
+| `/init [apply\|cancel]` | 预览、写入或放弃工作区 `AGENTS.md` 初始化建议 |
 | `/trust [status\|allow\|deny]` | 查看或修改工作区信任；信任后需重启以加载项目配置、插件、MCP |
 | `/fork [title]` | 从当前分支创建 fork |
-| `/queue [prompt]` | 无参数查看待执行队列；有参数时忙时入队、空闲时作为普通轮次发送 |
+| `/queue [prompt]` | 无参数打开队列 picker；有参数时忙时入队、空闲时作为普通轮次发送 |
+| `/transcript` | 打开冻结的只读 transcript 阅读态 |
+| `/search <query>` | 搜索当前活动分支并在 picker 中展示结果 |
+| `/export [path]` | 导出当前分支为 `.md`、`.jsonl` 或 `.html`（默认 `mote-session-<id8>.md`，仅写工作区） |
+| `/paste [clear]` | 从剪贴板附加 PNG 图片，或清除草稿图片 |
+| `/expand [last\|all\|collapse]` | 展开或折叠思考与工具输出 |
+| `/skills`、`/plugins`、`/mcp` | 列出已发现的技能、MoeJS 插件或 MCP 服务器 |
+| `/reload` | 重新加载技能、插件、MCP 与项目指令，并重建生成的系统提示 |
+| `/audit` | 查看最近的安全审计事件 |
+| `/doctor` | 查看 provider、沙箱、工具与 MCP 状态 |
 | `/login` / `/logout [provider]` | 打开模型登录向导 / 删除已保存的 provider 凭据 |
 | `/compact` / `/clear` | 压缩较早上下文 / 清空显示（不创建新 session） |
+| `/help [group\|command]` | 浏览分组命令、快捷键与主题详情 |
 | `/quit`、`/exit` | 退出 TUI |
 
 ## 计划、审查、任务与子代理
@@ -72,10 +125,10 @@ mote tui --session ID "继续检查"   # 在恢复的会话中发送首条消息
 | `/plan off` | 退出 plan mode，恢复进入前的权限模式 |
 | `/review [staged\|path]` | 生成 diff 并启动只读 review 轮次，不修改文件 |
 | `/tasks [list\|log <id> [page]\|stop <id>\|run <cmd>]` | 管理当前 session 的后台 shell 任务；`run` 先走权限策略 |
-| `/tasks tty <命令>` | 启动 Unix 交互终端 |
-| `/agents diff <id>` | 查看后台子代理工作树的差异与摘要 |
-| `/agents merge <id>` | 在审查后合并子代理的改动 |
-| `/agents discard <id>` | 丢弃子代理工作树中的改动 |
+| `/tasks tty <命令>`、`/tasks send <id> <内容>`、`/tasks eof <id>` | 启动 Unix 交互终端、向进程发送一行或 EOF |
+| `/agents [list]`、`/agents report <id>`、`/agents wait <id> [秒]` | 列出子代理、读取状态 / 报告、等待终态或问题 |
+| `/agents answer <id> <问题ID> <回答>`、`/agents send <id> <任务>`、`/agents steer <id> <指令>`、`/agents stop <id>` | 回答待答问题、追加任务、纠偏或停止子代理 |
+| `/agents diff <id>`、`/agents merge <id>`、`/agents discard <id>` | 查看后台子代理工作树的差异与摘要，审查后合并或丢弃 |
 
 交互式 TUI 中 `update_plan` 默认可用（无需进入 `/plan`）：模型会在输入框上方实时维护最多 12 步的任务清单，显示 `N/M steps`、失败/跳过计数与当前焦点；全部进入终态后自动隐藏。
 
@@ -111,6 +164,12 @@ TUI 支持 Program Status Protocol（OSC 7501，由 Rex 提出），向兼容终
 - 连续的同类型工具调用合并为一行摘要，例如 `✓ Explored 1 file, 1 search`、`✓ Ran 2 commands`、`✓ Edited 2 files`。
 - 运行中的命令显示实时输出尾部，失败的工具单独以红色显示。
 - `Ctrl+O` 展开或折叠最近一条思考 / 工具活动组；`/expand all`、`/expand collapse` 批量切换。恢复历史会话时同样按消息重建思考摘要、工具分组与耗时。
+
+## 审批与计划细节
+
+- 审批弹窗显示结构化策略来源（Policy stage，如 `sensitive_path`、`ask_rule`、`destructive_command` 与命中规则）、原因与 diff / 参数；`v` 切换全屏查看长 diff 或长命令，`PgUp` / `PgDn` 滚动，`y` / `a` / `n` / `f` 键位保持不变。
+- 在交互式 TUI 中 `update_plan` 无需进入 `/plan` 即可用，模型会在输入框上方实时维护最多 12 步任务清单；`/plan` 草稿、任务清单与进入前的权限模式按会话保存。
+- 权限与提问交互排队按到达顺序处理；`Esc` 中断当前轮次，再次 `Ctrl+C` 退出。
 
 ## 接着读
 

@@ -3,7 +3,7 @@ title: Web Terminal 与 HTTP API
 description: 启动 mote serve，用 Bearer Token 创建会话、提交异步轮次、消费 SSE / WebSocket 事件，并了解审批、文件、产物与探针接口。
 group: 接入与部署
 en: WEB TERMINAL & API
-updated: 2026-12-16
+updated: 2026-12-20
 ---
 
 `mote serve` 是一个单进程服务：内嵌 Web Terminal、HTTP API、SSE 与同源 WebSocket。HTTP 客户端与 MoteBench、TUI 使用同一套会话引擎，事件带递增 `seq` 并支持断线续传。
@@ -62,8 +62,9 @@ curl -fsS -H "$auth" "$api/sessions/$sid/state"
 | `POST /api/v1/sessions/{id}/cancel` | 取消当前轮次；已排队的后续请求保留 |
 | `POST /api/v1/approvals/{id}` | 提交 `{"approved":true,"always_allow":false}` |
 | `POST /api/v1/asks/{id}` | 提交 `{"answer":"答复内容"}` |
-| `GET /api/v1/sessions/{id}/queue` | 查看 steering 与 followup 待执行项 |
-| `DELETE /api/v1/sessions/{id}/queue/{itemID}`、`POST …/queue/clear` | 撤回单项或清空待执行项 |
+| `GET /api/v1/sessions/{id}/queue` | 查看 `revision`、steering 与 followup 待执行项 |
+| `PATCH /api/v1/sessions/{id}/queue/{itemID}` | 编辑排队项 `text` / `images`（可带 `expected_revision`，冲突返回 `409`），发布 `queue_update` |
+| `DELETE /api/v1/sessions/{id}/queue/{itemID}`、`POST …/queue/clear` | 撤回单项或清空待执行项并递增 revision |
 | `GET /api/v1/sessions/{id}/runs/{turnID}`、`POST …/runs/{turnID}/retry` | 查询运行记录；SQLite 租约过期并归档后可显式重试（需新的幂等键） |
 | `POST /api/v1/sessions/{id}/steer`、`/compact`、`/fork`、`/rewind` | 插话、压缩上下文、分叉与回退，语义同 TUI |
 | `GET /api/v1/sessions/{id}/messages`、`/traces`、`/usage` | 查询分支消息、最近轮次追踪与会话累计用量 |
@@ -81,6 +82,8 @@ curl -fsS -H "$auth" "$api/sessions/$sid/state"
 - `queue_mode: "steer"`：只接受文本，把消息注入当前轮次；不支持 `wait=true`、图片、Schema 与幂等键。
 - 取消当前轮次不会取消显式排队的后续项。
 
+`queue_update` 快照始终包含 `promoted_id`：普通变更为空串；HTTP 持久化排队轮次晋升启动时，该事件先以 `promoted_id` 为新轮次 `turn_id`（与队列项 ID 相同）发布，随后 `turn_start` 负载携带 `user_message_id` 作为将要写入历史的用户消息 ID。插件 `user_prompt` 钩子可在 `turn_start` 后拒绝输入，只有持久历史才能确认消息已写入，因此客户端应依据这两个 ID 升级队列项与乐观消息并按 ID 去重；快照不可用时负载为 `resync_required: true`，旧客户端可忽略新增字段。
+
 中断重试（`/runs/{turnID}/retry`）会在当前会话新开一轮，使用原始提示词、图片与 Schema。原轮次保留为 `interrupted`；已领取的轮次不会自动重放，重试前请先核对已经生效的写操作。
 
 - 每个会话同时只执行一个任务；服务内有 8 个执行槽。SQLite 写入任务后才受理，Worker 领取后每 15 秒续租，租约 60 秒；重启后恢复未领取任务。
@@ -94,7 +97,7 @@ curl -fsS -H "$auth" "$api/sessions/$sid/state"
 | --- | --- |
 | `GET /api/v1/capabilities` | 版本、信任、provider/model、审批模式、沙箱与功能特性 |
 | `GET /api/v1/models?session_id=` | 可选择的 provider/model 目录与当前模型（不暴露密钥） |
-| `GET /api/v1/skills`、`/mcp`、`/plugins` | 技能目录、MCP 连接与 OAuth 状态、插件列表 |
+| `GET /api/v1/skills`、`/mcp`、`/plugins` | 技能目录、MCP 连接与 OAuth 状态、插件列表；`/api/v1/skills` 每次请求重新扫描技能目录并刷新生成的技能摘要与系统提示 |
 | `GET /api/v1/doctor`、`GET /api/v1/audit`、`POST /api/v1/reload` | 诊断、审计查询与热重载 MCP / 插件 |
 | `GET /api/v1/sessions/search?q=&limit=` | 跨会话 SQLite 全文搜索 |
 | `GET /api/v1/sessions/{id}/changes`、`/diff`、`POST …/rewind/preview` | 变更快照、限定长度的 Diff 预览与回退预检（不写文件） |
@@ -128,7 +131,7 @@ MOTE_SERVE_TOKEN=… mote serve --files --workspace /srv/work
 
 ## 接着读
 
-- [Go 与 Python SDK](/docs/sdk/)：把 HTTP 与 SSE 封装成客户端
+- [Go、Python 与 TypeScript SDK](/docs/sdk/)：把 HTTP 与 SSE 封装成客户端
 - [多租户网关](/docs/gateway/)：登录、RBAC、配额与 Docker worker
 - [配置、信任与沙箱](/docs/configuration/)：文件上限、出口策略与部署边界
 - 仓库原文：[docs/web-api.md](https://github.com/zhimoe/mote/blob/main/docs/web-api.md)

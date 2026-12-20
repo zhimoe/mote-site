@@ -16,11 +16,11 @@ export const ORBIT_DATA = [
     cat: "SURFACE / 桌面",
     title: "MoteBench",
     en: "The desk, built around the kernel.",
-    desc: "原生桌面工作台。MyGo 打开系统窗口，React 19 承载界面，Go 宿主管理标签、文件、Git、终端与自动化；每个工作区按需拉起独立的 mote serve，只监听 127.0.0.1 并使用随机令牌。",
+    desc: "原生桌面工作台。MyGo 打开系统窗口，React 19 承载界面，Go 宿主管理标签、文件、Git、终端与自动化；内置 Mote 2.2.0 runtime，每个工作区按需拉起独立的 mote serve，只监听 127.0.0.1 并使用随机令牌。",
     points: [
-      "多标签会话、审批卡片与结构化提问同屏呈现",
-      "CodeMirror 6 编辑器、PTY 终端与逐 Hunk 暂存",
-      "技能、MCP、规则、定时任务全部可视化配置",
+      "多标签会话、图片与文件附件、审批卡片与结构化提问同屏呈现",
+      "CodeMirror 6 编辑器、PTY 终端、逐 Hunk 暂存与隔离 worktree",
+      "技能、MCP、规则、定时任务全部可视化配置，内置 rg / fd / agent-browser",
     ],
     code: "MOTE_BENCH_MOTE=/path/to/mote   # 可选：覆盖内置 runtime",
     link: "/docs/desktop/",
@@ -36,11 +36,11 @@ export const ORBIT_DATA = [
     cat: "TERMINAL / 交互",
     title: "终端 TUI",
     en: "Your terminal, fully armed.",
-    desc: "mote 打开完整的交互界面：流式思考、工具时间线、计划看板、审批与提问、@ 文件引用、图片附件，以及 /rewind、/changes、/agents 等命令。",
+    desc: "mote 打开完整的交互界面：流式思考、工具时间线、计划看板、审批与提问、@ 文件引用、图片附件，统一底部状态栏，以及 /rewind、/changes、/settings、/agents 等命令。",
     points: [
       "审批模式：auto · yolo · plan（只读）",
-      "OSC 7501 终端状态协议，汇报 idle / working / blocked",
-      "Shift+Tab 切换模式，Ctrl+O 展开思考与工具组",
+      "底部状态栏：模式、模型、分支、后台徽标、ctx 占比与 token 用量",
+      "OSC 7501 状态协议、持久输入历史、Ctrl+R 搜索与 Ctrl+G 外部编辑器",
     ],
     code: "mote            # 进入 TUI\nmote \"检查当前项目\"  # 带首条消息启动",
     link: "/docs/tui/",
@@ -56,11 +56,11 @@ export const ORBIT_DATA = [
     cat: "EXTENSIONS / 扩展",
     title: "Extensions",
     en: "Teach the kernel new tricks.",
-    desc: "Skills 按需加载；MCP 连通外部工具并支持远程 OAuth 2.1；JS/TS 插件直接跑在纯 Go 的 MoeJS 沙箱里；Codemode 让模型写一小段脚本，把中间结果留在沙箱内完成聚合。",
+    desc: "Skills 按需加载并内置 pdf / docx / xlsx / pptx 文档技能与共享 Python / Node 运行环境；MCP 连通外部工具并支持远程 OAuth 2.1；JS/TS 插件直接跑在纯 Go 的 MoeJS 沙箱里；Codemode 让模型写一小段脚本，在沙箱内完成聚合。",
     points: [
+      "内置文档技能 + 托管 Python / Node 运行环境，PDF 与 Office 开箱即用",
       "MCP：stdio / http / sse，支持延迟加载与 OAuth 2.1",
-      "插件：独立堆限额 64 MB、默认 30 秒超时、禁用 eval",
-      "项目级扩展只在显式信任工作区后加载",
+      "MoeJS 插件独立堆限额 64 MB、默认 30 秒超时、禁用 eval",
     ],
     code: "mote mcp status · mote skills · mote plugins",
     link: "/docs/extensions/",
@@ -130,19 +130,19 @@ export const ORBIT_DATA = [
     id: "sdk",
     x: 158,
     y: 432,
-    label: "Go · Python SDK",
+    label: "Go · Python · TS SDK",
     sub: "嵌入",
     idx: "07",
     cat: "EMBED / 嵌入",
-    title: "Go · Python SDK",
+    title: "Go · Python · TS SDK",
     en: "Put the loop inside your product.",
-    desc: "Go SDK 直接嵌入运行时；Python 客户端可选零额外依赖的同步 HTTP、异步 HTTP/SSE 或子进程 RPC，支持自定义审批回调与结构化输出。",
+    desc: "Go SDK 直接嵌入运行时；Python 客户端可选零额外依赖的同步 HTTP、异步 HTTP/SSE、子进程 RPC 与网关客户端；TypeScript SDK 零运行时依赖，覆盖 HTTP/SSE、RPC 与网关。",
     points: [
       "Go：会话、分支、压缩、回退、诊断与文件",
-      "Python：同步 / 异步 HTTP 客户端与子进程客户端",
-      "Go SDK 可关闭默认工具、插件与 MCP，自行注册工具",
+      "Python / TypeScript：HTTP、SSE 与子进程 RPC 客户端",
+      "事件透传 queue_update.promoted_id 与 turn_start.user_message_id",
     ],
-    code: 'python -m pip install "./sdk/python"',
+    code: 'python -m pip install "./sdk/python"  ·  npm install ./sdk/typescript',
     link: "/docs/sdk/",
     linkLabel: "查看 SDK 示例",
   },
@@ -384,7 +384,7 @@ export function homeBody({ codePanes }) {
         <span class="hero-spark hero-spark-b" aria-hidden="true">${sparkSvg()}</span>
 
         <figure class="hero-window" id="hero-window" aria-label="MoteBench 浅色界面预览">
-          ${windowBar("MoteBench — aurora", "macOS · 1.0")}
+          ${windowBar("MoteBench — aurora", "macOS · 2.2")}
           <img src="/assets/shots/changes.webp" width="1512" height="786" alt="MoteBench 浅色界面：对话与审批卡片、Git 文件列表和逐行 Diff 并列展示" fetchpriority="high" decoding="async">
         </figure>
 

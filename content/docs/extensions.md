@@ -1,24 +1,27 @@
 ---
 title: 扩展：Skills · MCP · 插件
-description: 用 SKILL.md 按需加载工作流，用 MCP 连接外部工具与 OAuth 2.1，用 MoeJS 编写 JS/TS 插件，再用 Codemode 把多次工具调用收进一次沙箱脚本。
+description: 用 SKILL.md 与内置文档技能按需加载工作流，用 MCP 连接外部工具与 OAuth 2.1，用 MoeJS 编写 JS/TS 插件，再用 Codemode 把多次工具调用收进一次沙箱脚本。
 group: 使用 Mote
 en: EXTENSIONS
-updated: 2026-12-16
+updated: 2026-12-20
 ---
 
-Mote 提供四层扩展能力：**Skills** 是按需加载的说明书，**MCP** 连接外部进程与远程服务，**JS/TS 插件**直接扩展工具、钩子与斜杠命令，**Codemode** 让模型在沙箱里编排前两者。所有扩展都遵守同一套权限、审批与审计。
+Mote 提供四层扩展能力：**Skills** 是按需加载的说明书并内置 `pdf` / `docx` / `xlsx` / `pptx` 文档技能，**MCP** 连接外部进程与远程服务，**JS/TS 插件**直接扩展工具、钩子与斜杠命令，**Codemode** 让模型在沙箱里编排前两者。所有扩展都遵守同一套权限、审批与审计。
 
 ## Skills：按需加载的工作流
 
-技能是一个包含 `SKILL.md` 的目录，在系统提示中只暴露名称与描述；需要时模型调用 `load_skill` 读取完整指令，用 `read_skill_resource` 读取同目录资源（单文件最多 128 KiB UTF-8）。
+技能是一个包含 `SKILL.md` 的目录，在系统提示的 `<skills>` 区段中以 `<available_skills>` XML 目录暴露名称与描述；目录带使用策略、XML 转义、确定性排序与 16 KiB 字节预算，超出条目以注释说明省略。需要时模型调用 `load_skill` 读取完整指令（返回技能目录路径），用 `read_skill_resource` 读取同目录资源（单文件最多 128 KiB UTF-8），并优先运行技能自带的脚本。
 
-Mote 扫描以下位置：
+Mote 扫描以下位置，后出现的同名技能覆盖先前的：
 
 | 作用域 | 目录 |
 | --- | --- |
+| 内置（内置技能随 Mote 物化） | `<data_dir>/builtin-skills/<version>`：`pdf`、`docx`、`xlsx`、`pptx`，含只读解析脚本；用户 / 工作区 / 配置目录的同名技能可覆盖 |
 | 用户 | `~/.config/mote/skills/` 与 `~/.agents/skills/` |
 | 工作区（需信任） | `<workspace>/.agents/skills/` 与 `<workspace>/.mote/skills/` |
 | 自定义 | 配置中的 `skills_dirs` |
+
+内置技能依赖[共享运行环境](/docs/configuration/#共享运行环境与内置技能)中的 Python 库（如 `pypdf`、`pdfplumber`、`python-docx`、`openpyxl`、`python-pptx`、`reportlab`、`Pillow`、`pandas`、`numpy`、`matplotlib`），无需为每个项目重复安装。`GET /api/v1/skills` 每次请求会重新扫描技能目录并刷新技能摘要与系统提示；TUI 可用 `/reload` 重载技能、插件、MCP 与项目指令。
 
 ```markdown
 ---
@@ -59,7 +62,7 @@ MCP Server 在 `config.json` 的 `mcp_servers` 中配置，支持 `stdio`、`htt
 }
 ```
 
-- `deferred: true` 的工具不会全部塞进首轮上下文，模型先通过工具搜索发现再调用。
+- `deferred: true` 的工具不会全部塞进首轮上下文，模型先通过工具搜索发现再调用；`tool_search` 的激活按会话保持，系统提示中的 `<tools>` 与 `<tool_rules>` 由活动工具的提示元数据生成，而不是硬编码工具列表。
 - `required: true` 的 Server 会被 `/readyz` 就绪探针检查。
 - 远程 MCP 支持 OAuth 2.1：`mote mcp login remote` 走 PKCE S256 授权，凭据按工作区哈希保存在数据目录的 `mcp-oauth/` 下，到期前 30 秒或收到 401 时自动续期一次。
 - MCP 工具输出标记为不可信数据；进入当前轮次后，后续执行与外部访问会重新要求审批。
@@ -119,7 +122,7 @@ mote.on("before_tool", (ev) => {
 | `mote.registerCommand({ name, description, handler })` | 注册 TUI 斜杠命令，例如 `/hello` |
 | `mote.log(...args)` | 输出到宿主日志 |
 
-`user_prompt` 与 `before_tool` 返回 `{ block: true, reason }` 可拦截；钩子抛出异常同样会拒绝当前操作。
+`user_prompt` 与 `before_tool` 返回 `{ block: true, reason }` 可拦截；钩子抛出异常同样会拒绝当前操作。`user_prompt` 在 `turn_start` 发出后执行，拦截后该轮用户消息不会写入会话历史（`turn_start.user_message_id` 仅作预留）。
 
 ### 隔离与限制
 

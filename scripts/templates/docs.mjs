@@ -79,7 +79,7 @@ export function docsHomeBody(pages) {
       num: "03",
       en: "BUILD WITH MOTE",
       title: "我想接入自己的产品",
-      desc: "HTTP + SSE/WS 服务、Go 与 Python SDK、ACP/RPC、多租户网关与独立插件运行时。",
+      desc: "HTTP + SSE/WS 服务、Go / Python / TypeScript SDK、ACP/RPC、多租户网关与独立插件运行时。",
       href: "/docs/sdk/",
       cta: "查看 SDK 与 API",
     },
@@ -158,8 +158,8 @@ export function docsHomeBody(pages) {
         </div>
         <div class="dhf-card dhf-card--red">
           <span class="mono">[ RELEASE ]</span>
-          <h3>Mote ${SITE.moteVersion}</h3>
-          <p>macOS arm64、Linux amd64 与 Windows amd64 二进制与校验和已发布。</p>
+          <h3>Mote ${SITE.moteVersion} · MoteBench ${SITE.benchVersion}</h3>
+          <p>Mote 的 macOS arm64、Linux amd64 与 Windows amd64 二进制与校验和已发布；MoteBench 2.2.0 同步发布 macOS DMG 与 Windows NSIS 安装包（私有仓库 Release）。</p>
           <a class="link-arrow" href="${SITE.latestRelease}" target="_blank" rel="noreferrer">前往 GitHub Releases <span aria-hidden="true">↗</span></a>
         </div>
       </div>

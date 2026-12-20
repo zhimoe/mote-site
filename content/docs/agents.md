@@ -3,7 +3,7 @@ title: 子代理与工作树
 description: 同步与后台子代理、独立工作树的创建、审查、摘要校验与合并，以及父会话工具、预算和并发限制。
 group: 使用 Mote
 en: SUBAGENTS & WORKTREES
-updated: 2026-12-16
+updated: 2026-12-20
 ---
 
 当一个任务可以拆开做，Mote 让子代理在隔离的工作树里并行推进；父会话保持干净，只接收经过审查的改动。
@@ -33,9 +33,16 @@ updated: 2026-12-16
 在 TUI 中也可以直接操作：
 
 ```text
-/agents diff <id>      查看工作树差异与摘要
-/agents merge <id>     审查后合并
-/agents discard <id>   丢弃改动
+/agents [list]                 列出直接子代理与待答问题
+/agents report <id>            查看状态、待答问题或最新报告
+/agents wait <id> [秒]         异步等待报告或问题（默认 30 秒，范围 0–120 秒）
+/agents answer <id> <问题ID> <回答>
+/agents send <id> <任务>       在空闲子会话中开始新的后台轮次
+/agents steer <id> <指令>      在下一步边界注入纠偏指令
+/agents stop <id>              请求停止运行中或等待回答的代理
+/agents diff <id>              查看工作树差异与摘要
+/agents merge <id>             审查后合并
+/agents discard <id>           丢弃改动
 ```
 
 ## 合并规则

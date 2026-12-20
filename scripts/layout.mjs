@@ -175,7 +175,7 @@ export function footer() {
 </footer>`;
 }
 
-export function windowBar(title = "MoteBench — aurora", meta = "macOS · 1.0") {
+export function windowBar(title = "MoteBench — aurora", meta = "macOS · 2.2") {
   return `<div class="window-bar">
   <span class="window-lights" aria-hidden="true"><i></i><i></i><i></i></span>
   <span class="window-title">${esc(title)}</span>

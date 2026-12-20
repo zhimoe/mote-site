@@ -1,17 +1,17 @@
 ---
 title: 命令行与脚本
-description: Headless 单次调用、JSON / JSONL 输出、JSON Schema 校验、ACP 与 JSON-RPC、mote serve 参数与审查回退命令。
+description: Headless 单次调用、JSON / JSONL 输出、JSON Schema 校验、ACP 与 JSON-RPC、mote serve 参数、共享运行环境与审查回退命令。
 group: 使用 Mote
 en: CLI & SCRIPTS
-updated: 2026-12-16
+updated: 2026-12-20
 ---
 
-`mote` 既是交互式 TUI，也是可脚本化的 headless CLI。同一套引擎、工具、权限与审计：脚本里怎么跑，终端里就怎么跑。
+`mote` 既是交互式 TUI，也是可脚本化的 headless CLI。同一套引擎、工具、权限与审计：脚本里怎么跑，终端里就怎么跑。TUI、单次执行（`-p` / `run` / `exec`）与 `serve` 启动时会在后台准备共享 Python / Node 运行环境并发现内置文档技能；`rpc` 与 `acp` 不主动触发准备，仅使用已有环境（见 [配置、信任与沙箱](/docs/configuration/#共享运行环境与内置技能)）。
 
 ## 查找命令
 
 ```sh
-mote --help          # 启动示例、工作区与会话、扩展与集成、通用与单次执行选项
+mote --help          # 启动示例、工作区与会话、扩展与集成、通用选项、单次执行、Providers 与 Help
 mote run --help      # 脚本用法
 mote doctor          # provider、模型、沙箱、工具与扩展概览
 mote audit           # 查看审计记录

@@ -42,12 +42,12 @@ mote doctor && mote audit`,
   },
   {
     id: "sdk",
-    tab: "Python SDK",
+    tab: "SDK · Python / TS",
     sub: "嵌进你的服务",
     title: "agent.py",
-    meta: "PYTHON 3.10+",
+    meta: "PYTHON 3.10+ · NODE 20+",
     lang: "python",
-    note: "同步客户端零额外依赖；也可以选异步 HTTP/SSE 客户端，或在另一协程里处理审批与提问。",
+    note: "Python 同步客户端零额外依赖，也提供异步 HTTP/SSE 与子进程 RPC；TypeScript SDK 零运行时依赖，覆盖 HTTP/SSE、RPC 与网关，事件透传 queue_update.promoted_id 与 turn_start.user_message_id。",
     code: `from mote_sdk import MoteHTTPClient, MoteSubprocessClient
 
 # A. 通过 HTTP + SSE 驱动本机的 mote serve
@@ -61,7 +61,12 @@ with MoteSubprocessClient(
     on_approval=lambda req: req["risk_level"] == "read",
 ) as agent:
     sess = agent.create_session("Embedded Task")
-    agent.run_turn(sess["id"], "Check repo status", on_event=print)`,
+    agent.run_turn(sess["id"], "Check repo status", on_event=print)
+
+# C. TypeScript（mote-sdk）同样覆盖 HTTP/SSE、RPC 与网关客户端：
+#    import { MoteClient } from "mote-sdk";
+#    const client = new MoteClient("http://127.0.0.1:4096", { token });
+#    const result = await client.run(sessionId, "Analyze logs", { onApproval: () => true });`,
   },
   {
     id: "http",

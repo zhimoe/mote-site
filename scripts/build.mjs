@@ -127,7 +127,7 @@ function loadDocs() {
       description: data.description || "",
       group: data.group || "",
       en: data.en || "",
-      updated: data.updated || "2026-12-16",
+      updated: data.updated || "2026-12-20",
       body,
       readingTime: readingTime(body),
       href: `/docs/${slug}/`,
@@ -299,7 +299,7 @@ async function main() {
     headOpts: {
       title: "Source · 源码导览",
       description:
-        "Mote 源码导览：53,204 行 Go（16,108 行测试）、10 个核心模块、两座仓库、从源码构建与发布验证。",
+        "Mote 源码导览：61,624 行 Go（19,107 行测试）、293 个 Go 文件、10 个核心模块、两座仓库、从源码构建与发布验证。",
       path: "/source/",
       page: "source",
       css: assets["css:source"],
@@ -443,15 +443,17 @@ ${urls
 - 文档：${SITE.url}/docs/
 - 源码导览：${SITE.url}/source/
 - GitHub：${SITE.github}
-- 最新版本：Mote ${SITE.moteVersion}（${SITE.latestRelease}），MoteBench ${SITE.benchVersion}（内测阶段）
+- 最新版本：Mote ${SITE.moteVersion}（${SITE.latestRelease}），MoteBench ${SITE.benchVersion}（${SITE.latestBenchRelease}，私有仓库 Release）
 
 ## 关键事实
 
 - Mote 是用 Go 1.27 写成的 Agent 运行时，支持 DeepSeek、OpenAI、Anthropic 与 OpenAI 兼容端点。
-- 入口：TUI（mote）、headless CLI（mote -p）、HTTP/SSE/WS（mote serve）、ACP（mote acp）、JSON-RPC（mote rpc）、Go/Python SDK、多租户网关（mote-gateway）。
-- 安全：审批模式 auto / yolo 与只读 plan；deny > ask > allow；macOS Seatbelt 与 Linux bubblewrap + prlimit 沙箱；Windows 无原生 OS 沙箱；文件快照回退；工作树隔离子代理。
-- MoteBench：以 Mote 为内核的原生桌面工作台（MyGo + React 19 + Go 宿主），运行时不依赖 Node.js；macOS 13+ arm64 与 Windows x64；1.0.0 内测中，源码暂未公开。
-- Mote 运行时不需要 Node.js；内置 MoeJS 纯 Go 插件运行时与 Codemode。
+- 入口：TUI（mote）、headless CLI（mote -p）、HTTP/SSE/WS（mote serve）、ACP（mote acp）、JSON-RPC（mote rpc）、Go/Python/TypeScript SDK、多租户网关（mote-gateway）。
+- 安全：审批模式 auto / yolo 与只读 plan；deny > ask > allow；macOS Seatbelt 与 Linux bubblewrap + prlimit 沙箱；Windows 无原生 OS 沙箱；文件快照回退；工作树隔离子代理；permissions.allow_private_net 默认开启。
+- 运行环境与技能：Mote 2.2 在 TUI、headless 与 serve 启动后后台准备共享 Python / Node 环境（<data_dir>/runtime），内嵌 pdf / docx / xlsx / pptx 技能；MOTE_TOOLS_DIR 可注入 rg / fd / agent-browser；MOTE_DISABLE_RUNTIME_ENV=1 可关闭自动准备。
+- 提示与状态栏：系统提示由活动工具元数据生成 <tools> / <tool_rules>，项目指令、技能与运行环境使用独立标签区段；TUI 使用统一底部状态栏并在窄屏渐进降级。
+- MoteBench：以 Mote 为内核的原生桌面工作台（MyGo + React 19 + Go 宿主），运行时不依赖 Node.js；macOS 13+ arm64 DMG 与 Windows x64 NSIS 安装包已随 2.2.0 发布（仓库为私有，需访问权限）。
+- Mote 内核与 MoeJS 插件运行时不需要 Node.js；共享运行环境中的 Python 与可选 Node 前缀仅用于文档技能与脚本。
 - 公开仓库 zhimoe/mote 暂未附带 LICENSE 文件。
 
 ## 文档

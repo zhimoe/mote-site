@@ -7,12 +7,14 @@ export const SITE = {
   url: "https://mote.zhi.moe",
   description:
     "Mote 是用 Go 写成的 Agent 运行时，MoteBench 是长在它上面的原生桌面工作台。同一颗内核：终端、桌面、编辑器、服务端与 SDK 共享工具、审批、沙箱、会话与回退。",
-  moteVersion: "2.0.2",
-  benchVersion: "1.0.0",
+  moteVersion: "2.2.0",
+  benchVersion: "2.2.0",
   goVersion: "1.27",
   github: "https://github.com/zhimoe/mote",
   releases: "https://github.com/zhimoe/mote/releases",
-  latestRelease: "https://github.com/zhimoe/mote/releases/tag/v2.0.2",
+  latestRelease: "https://github.com/zhimoe/mote/releases/tag/v2.2.0",
+  benchReleases: "https://github.com/zhimoe/mote-bench/releases",
+  latestBenchRelease: "https://github.com/zhimoe/mote-bench/releases/tag/v2.2.0",
 };
 
 export const NAV = [
@@ -50,7 +52,7 @@ export const DOC_GROUPS = [
     en: "BUILD & SHIP",
     items: [
       { slug: "web-api", href: "/docs/web-api/", title: "Web Terminal 与 HTTP API" },
-      { slug: "sdk", href: "/docs/sdk/", title: "Go 与 Python SDK" },
+      { slug: "sdk", href: "/docs/sdk/", title: "Go、Python 与 TypeScript SDK" },
       { slug: "gateway", href: "/docs/gateway/", title: "多租户网关" },
       { slug: "configuration", href: "/docs/configuration/", title: "配置、信任与沙箱" },
       { slug: "architecture", href: "/docs/architecture/", title: "架构与安全" },

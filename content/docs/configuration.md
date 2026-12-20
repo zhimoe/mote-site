@@ -1,12 +1,12 @@
 ---
 title: 配置、信任与沙箱
-description: 配置文件与登录凭据、工作区信任、工具权限与规则优先级、OS 沙箱与出口策略、远程 MCP OAuth、部署边界与运行参数。
+description: 配置文件与登录凭据、工作区信任、工具权限与规则优先级、OS 沙箱与出口策略、共享运行环境、内置技能、环境变量与运行参数。
 group: 接入与部署
 en: CONFIGURATION & SANDBOX
-updated: 2026-12-16
+updated: 2026-12-20
 ---
 
-Mote 的默认值偏向安全：工作区内容需要显式信任，子进程默认进入 `workspace-write` 沙箱，敏感操作始终需要审批。这一页说明如何按需调整，以及哪些边界不应该被跨过。
+Mote 的默认值偏向安全：工作区内容在核心 CLI 中需要显式信任，子进程默认进入 `workspace-write` 沙箱，敏感操作始终需要审批，浏览器与私有网络访问权限默认开启。这一页说明如何按需调整，以及哪些边界不应该被跨过。
 
 ## 工作区和配置来源
 
@@ -25,12 +25,13 @@ Mote 的默认值偏向安全：工作区内容需要显式信任，子进程默
       "model": "deepseek-flash",
       "api_key_env": "DEEPSEEK_API_KEY",
       "reasoning_effort": "high",
-      "max_tokens": 32768,
+      "max_tokens": 65536,
       "context_window": 1000000
     }
   },
   "permissions": {
     "mode": "auto",
+    "allow_private_net": true,
     "allow": ["run_command(git status)", "run_command(git diff)"],
     "deny": ["write_file(.env*)"],
     "protected_paths": ["~/.ssh/**", "~/.aws/**", "~/.gnupg/**", ".git/hooks/**"]
@@ -54,7 +55,7 @@ Mote 的默认值偏向安全：工作区内容需要显式信任，子进程默
 /trust deny       拒绝
 ```
 
-也可以运行 `mote trust`、传入 `--trust`，或在 MoteBench 的工作区菜单 / 对话横幅中信任。项目指令可来自 `MOTE.md`、`AGENTS.md`、`AGENTS.override.md` 或 `CLAUDE.md`；MoteBench 的 Rules 面板会显示 32 KB 预算与加载顺序。
+也可以运行 `mote trust`、传入 `--trust`，或在 MoteBench 的工作区菜单 / 对话横幅中信任。MoteBench 中首次手动选择的新工作区默认信任；已登记目录保留原有选择，重新选择不会撤销拒绝，历史目录不会批量升级。项目指令可来自 `MOTE.md`、`AGENTS.md`、`AGENTS.override.md` 或 `CLAUDE.md`；MoteBench 的 Rules 面板会显示 32 KB 预算与加载顺序。
 
 ## 工具权限与审批
 
@@ -83,6 +84,7 @@ Mote 的默认值偏向安全：工作区内容需要显式信任，子进程默
 - `web_fetch` 在发起请求、DNS 解析前的拨号和每次重定向时校验，并拒绝带 URL 凭据的地址；`web_search` 使用同一拨号策略。
 - `browser` 在 `open` 前校验初始 URL 并拒绝内嵌凭据；配置 allow 时还向 `agent-browser` 传入 `--allowed-domains` 拦截导航、子资源、WebSocket 与 `sendBeacon`。
 - 仅配置 deny 时，Mote 只校验直接 `open` 的 URL；页面内导航、重定向和子资源请求需依赖外部出口隔离或改用 allowlist。
+- `permissions.allow_private_net` 默认开启（允许浏览器工具与私网 / 回环访问），旧配置缺少该字段时按开启处理，需要更严格隔离时显式设为 `false`；该字段始终写入序列化配置，显式 `false` 不会丢失。`web.browser_egress_isolated` 是部署者对外部网络隔离的声明；关闭 `allow_private_net` 且未声明隔离时仅允许关闭浏览器。
 
 ### 不可信输出与污点
 
@@ -100,7 +102,7 @@ Shell、Git、浏览器与 stdio MCP 共用执行层。`sandbox.mode` 默认为 
 
 - `require=false` 才允许后端不可用时告警降级；`no_network=true` 必须有后端。
 - macOS 已取消对系统临时目录的通用写入授权，需要临时文件的工具应写入工作区内的专用目录。
-- `web.browser_egress_isolated` 是部署者对外部网络隔离的声明；未声明时默认仅允许关闭浏览器。显式设置 `permissions.allow_private_net=true` 会允许访问私网。
+- `web.browser_egress_isolated` 是部署者对外部网络隔离的声明；启用前应在浏览器所在网络阻断私网、回环和元数据访问，覆盖 DNS、重定向和页面脚本。`permissions.allow_private_net` 默认开启；关闭它且未声明隔离时仅允许关闭浏览器。
 - 截图与下载只创建尚不存在的新文件。
 
 自检命令：
@@ -141,17 +143,46 @@ MOTE_REQUIRE_NATIVE=1 go test -count=1 -v ./internal/sandbox
 2. **多租户**：使用独立 [多租户网关](/docs/gateway/)，每个工作区一个独立 worker 与令牌，浏览器不接触 worker 令牌。
 3. **外部进程**：浏览器、MCP 与 shell 仍是外部进程；沙箱是否生效取决于平台后端与配置。
 
+## 共享运行环境与内置技能
+
+- **共享运行环境**：`serve`、TUI 与 headless（`-p` / `run` / `exec`）启动时会在后台准备 `<data_dir>/runtime`（默认数据目录或 `MOTE_RUNTIME_ENV_DIR`）；`rpc` 与 `acp` 不主动启动准备，仅使用已有环境。Python 环境优先用 `uv venv`（没有 `uv` 时用 `python3 -m venv`）创建在 `runtime/python`，预装 `pypdf`、`pdfplumber`、`python-docx`、`openpyxl`、`python-pptx`、`reportlab`、`Pillow`、`requests`、`httpx`、`pandas`、`numpy`、`matplotlib`；安装后与缓存命中时都会用 `-I` 隔离解释器加 `importlib.util.find_spec` 校验依赖，损坏的共享环境不会自动清空。Node 仅在宿主同时存在 `node` 与 `npm` 时把 `docx`、`pptxgenjs`、`xlsx` 安装到 `runtime/node` 并通过 `NODE_PATH` 暴露，缺少工具链时保持可选。准备过程使用进程锁与 30 分钟失败退避，并向 Shell 子进程注入 `PATH`、`NODE_PATH`、`MOTE_RUNTIME_ENV`、`MOTE_PYTHON`、`VIRTUAL_ENV`、`PYTHONDONTWRITEBYTECODE=1` 及 `runtime/cache` 下的缓存目录；沙箱只读挂载环境目录、仅 `runtime/cache` 可写，Linux bwrap 会额外只读绑定该目录。`MOTE_DISABLE_RUNTIME_ENV=1` 可关闭自动准备。
+- **附加工具目录**：`MOTE_TOOLS_DIR` 指向随应用分发的工具目录（如 `rg`、`fd`、`agent-browser`）时，Mote 优先解析这些工具、注入 `PATH`、写入系统提示的检索说明，并在沙箱中只读挂载。
+- **内置技能**：`pdf`、`docx`、`xlsx`、`pptx` 四个技能（含只读解析脚本 `extract_pdf.py`、`read_docx.py`、`read_xlsx.py`、`read_pptx.py`）内嵌在 Mote 中，启动时原子物化到 `<data_dir>/builtin-skills/<version>`；发现顺序为内置技能、用户技能、受信任工作区技能与 `skills_dirs`，后出现的同名技能覆盖先前的，因此用户 / 工作区 / 配置目录可覆盖内置技能。
+- **系统提示**：稳定前缀包含身份与工作方式、由活动工具元数据生成的 `<tools>` / `<tool_rules>`、可选 `agent.system_prompt_file` 与 `<runtime_environment>`（托管环境或检测到 `rg` / `fd` 时生成）；动态块包含受信任时的 `<project_instructions>` 与 `<skills>`（`<available_skills>` XML 目录，带使用策略、XML 转义、确定性排序与 16 KiB 预算）。仅当活动注册表包含 `tool_search` 时生成检索说明，其激活按会话保持，自定义工具过滤始终限制实际下发的 Schema。提示词在工具 / 插件 / MCP 注册完成后构建，并在重载、技能刷新（包括 `GET /api/v1/skills`）、指令更新或运行环境启动后重建；Anthropic 在稳定前缀末尾放置块级缓存断点。
+
+## 环境变量
+
+| 变量 | 说明 |
+| --- | --- |
+| `MOTE_CONFIG_DIR` | 配置目录，默认 `~/.config/mote`（`config.json`、`credentials.json`、用户技能与插件） |
+| `MOTE_DATA_DIR` | 数据目录（SQLite、上传与产物、`builtin-skills/`、`runtime/`、输入历史与 `ui.json`） |
+| `MOTE_RUNTIME_ENV_DIR` | 共享运行环境根目录，默认 `<data_dir>/runtime` |
+| `MOTE_DISABLE_RUNTIME_ENV` | 非空时关闭托管运行环境的自动准备，仍可使用已有环境 |
+| `MOTE_TOOLS_DIR` | 附加工具目录：优先解析、注入 `PATH`、写入系统提示检索说明并在沙箱中只读挂载 |
+| `MOTE_THEME` | 覆盖 TUI 主题偏好，并在 `/settings` 中标注 |
+| `MOTE_PROGRAM_STATUS` | `1` 强制开启、`0` 关闭终端 OSC 7501 状态上报；直连 Rex 窗格自动开启 |
+| `MOTE_SERVE_TOKEN` | `mote serve` 的固定 Bearer 令牌 |
+| `MOTE_NO_NATIVE_CLIPBOARD` | 非空时禁用原生剪贴板写入（适用于 SSH 等远程环境） |
+| `MOTE_GATEWAY_SIGNING_KEY` | `mote-gateway` 的签名密钥，未设置时每次启动随机生成 |
+| `MOTE_REQUIRE_NATIVE` | `go test ./internal/sandbox` 时要求原生 OS 沙箱实际可用 |
+
+`MOTE_RUNTIME_ENV`、`MOTE_PYTHON` 等由 Mote 注入给 Shell 子进程，用于指向托管环境，不作为启动配置。
+
 ## 运行参数速查
 
 | 配置 | 默认 | 说明 |
 | --- | --- | --- |
 | `agent.max_turns` / `turn_timeout_sec` | 50 / 600 | 单轮最大步数与超时 |
 | `agent.compact_threshold` | 100000 | 自动压缩阈值 |
+| `agent.compact_max_tokens` / `compact_input_chars` / `compact_max_failures` | 2048 / 48000 / 3 | 结构化压缩摘要输出预算、输入字符预算与连续失败熔断 |
+| `agent.max_output_continuations` / `max_output_tokens_boost` | 2 / 0 | 输出被截断后的续写次数，以及首次截断时尝试提升 `max_tokens`（0 关闭） |
+| `agent.max_tool_output_bytes` / `tool_result_budget_tokens` | 30720 / 0 | 单次工具输出内联上限；聚合预算（0 取 `compact_threshold` 一半）替换最旧结果并持久化占位符 |
 | `agent.max_parallel_agents` | 4 | 每根轮次活跃子代理上限 |
 | `agent.max_subagent_depth` | 2 | 子代理嵌套深度；`0` 禁用委派 |
 | `agent.max_cost_usd` | 0 | 非零时按估算费用限制任务树；单次请求可能超额 |
+| `permissions.allow_private_net` | `true` | 允许浏览器与私网 / 回环访问；显式 `false` 保留并始终序列化 |
 | `plugins.memory_limit_mb` / `timeout_sec` | 64 / 30 | 每个 MoeJS 插件的内存与回调超时 |
 | `files.max_upload_bytes` / `max_session_artifacts` | 8 MiB / 32 | 上传、发布与产物限额（单文件配置上限 1 GiB） |
 | `prices_per_million` | 见内置估算 | 覆盖 input、output、cache_read、cache_write 四项美元单价；未知模型按 15 / 75 / 15 / 18.75 估算 |
 
-子代理的合并、预算与恢复语义见 [子代理与工作树](/docs/agents/)；完整条目以仓库 [docs/configuration.md](https://github.com/zhimoe/mote/blob/main/docs/configuration.md) 为准。
+DeepSeek 内置 profile 默认 `max_tokens=65536`（其他内置 profile 默认 `32768`），避免高推理强度下输出预算被推理内容耗尽。子代理的合并、预算与恢复语义见 [子代理与工作树](/docs/agents/)；完整条目以仓库 [docs/configuration.md](https://github.com/zhimoe/mote/blob/main/docs/configuration.md) 为准。
