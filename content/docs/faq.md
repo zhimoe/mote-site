@@ -12,9 +12,9 @@ updated: 2026-12-26
 
 MoteBench 的每个工作区按需启动独立的 `mote serve` 子进程，与 `mote` CLI 共享同一份配置、凭据与会话存储。桌面端不修改内核，审批与沙箱由 Mote 强制执行。应用和内核独立版本化。排查功能差异时，先核对工作台实际加载的内核路径和版本。
 
-## 下载版与源码标签有什么区别？
+## 使用 /goal 需要自己编译吗？
 
-[GitHub Releases](https://github.com/zhimoe/mote/releases) 提供可直接运行的程序和校验清单。Git 标签只标记一份源码，两者的发布时间可能不同。当前下载版为 v{{downloadVersion}}，源码标签 v{{moteVersion}} 支持 [TUI 长任务](/docs/tui/#用目标和测试驱动长任务)。
+不需要。[下载 Mote v{{downloadVersion}}](https://github.com/zhimoe/mote/releases/tag/v{{downloadVersion}}) 即可使用 [TUI 长任务](/docs/tui/#用目标和测试驱动长任务)。
 
 在终端执行 `mote --version` 查看实际版本。MoteBench 可以指定另一份内核，因此终端和桌面显示的版本可能不同。
 

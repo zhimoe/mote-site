@@ -22,7 +22,7 @@ mote tui --session ID "继续检查"   # 在恢复的会话中发送首条消息
 ## 用目标和测试驱动长任务
 
 > [!NOTE]
-> `/goal` 需要支持此命令的内核。可从 [v{{moteVersion}} 源码](https://github.com/zhimoe/mote/tree/v{{moteVersion}}) 构建。先在 TUI 输入 `/help`，确认命令可用。
+> 在 TUI 输入 `/help` 查看可用命令。如果找不到 `/goal`，请[更新 Mote](/docs/quickstart/#获取-mote)。
 
 例如，在一个 Go 仓库里，先确认测试能复现问题，再把验收命令和改动范围一起交给 Mote。在 TUI 中输入下面这一行。
 

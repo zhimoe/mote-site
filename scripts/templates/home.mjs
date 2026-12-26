@@ -331,8 +331,8 @@ export function homeBody({ codePanes }) {
   <section class="hero" aria-labelledby="hero-title">
     <div class="container hero-inner">
       <div class="hero-copy">
-        <a class="hero-version mono" href="${SITE.sourceTag}" target="_blank" rel="noreferrer">
-          <i></i> MOTE v${SITE.moteVersion} <span>查看源码</span> ↗
+        <a class="hero-version mono" href="${SITE.latestRelease}" target="_blank" rel="noreferrer">
+          <i></i> MOTE v${SITE.downloadVersion} <span>下载</span> ↗
         </a>
         <h1 id="hero-title">Mote${sparkSvg()}</h1>
         <p class="hero-tag">从终端到工作台。</p>
@@ -790,7 +790,7 @@ export function homeBody({ codePanes }) {
     <div class="container cta-inner">
       <span class="kicker">05 / 开始 <em>START HERE</em></span>
       <h2 id="cta-title" data-reveal>开始第一个<span class="display-type">任务。</span></h2>
-      <p class="cta-lede" data-reveal>在 Mote v${SITE.moteVersion} 源码目录中运行以下命令，或下载 v${SITE.downloadVersion} 的可执行文件。</p>
+      <p class="cta-lede" data-reveal><a href="${SITE.latestRelease}">下载 Mote v${SITE.downloadVersion}</a>，或在源码目录中运行以下命令。</p>
       <div class="cta-actions" data-reveal>
         <a class="btn btn-primary" href="/docs/quickstart/" data-magnetic>阅读快速开始 <span class="btn-arrow" aria-hidden="true">→</span></a>
         <a class="btn btn-ghost" href="/source/" data-magnetic>查看 Source <span class="btn-arrow" aria-hidden="true">↗</span></a>

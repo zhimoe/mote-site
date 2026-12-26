@@ -9,7 +9,7 @@ updated: 2026-12-26
 Mote 有两种日常形态：**终端里的 `mote`** 与 **桌面上的 MoteBench**。二者共享同一颗内核、同一份配置与同一套会话存储。这一页帮你在几分钟内跑通第一条指令。
 
 > [!NOTE]
-> 使用 Go 1.27+ [从源码构建](#从源码构建) **Mote v{{moteVersion}}** 即可使用 [TUI 长任务](/docs/tui/#用目标和测试驱动长任务)。预编译包为 v{{downloadVersion}}，无需安装 Go。
+> 下载 **Mote v{{downloadVersion}}** 即可使用 [TUI 长任务](/docs/tui/#用目标和测试驱动长任务)。只有[从源码构建](#从源码构建)时才需要 Go 1.27+。
 
 ## 选择你的入口
 

@@ -315,7 +315,7 @@ export function sourceBody({ codeBuild, codeVerify, codeBench }) {
         <div class="release-copy">
           <span class="kicker">04 / 发布 <em>RELEASES</em></span>
           <h2 id="release-title">Mote <span class="display-type">${SITE.moteVersion}</span></h2>
-          <p>从 <a href="${SITE.sourceTag}">v${SITE.moteVersion} 源码</a>构建即可使用 /goal，详见<a href="/docs/tui/#用目标和测试驱动长任务">长任务指南</a>。三个平台的预编译包和校验清单对应 v${SITE.downloadVersion}。MoteBench 安装包仅对获授权用户开放。</p>
+          <p>下载对应平台的程序并用 SHA256SUMS 校验。输入 /goal 即可开始长任务，详见<a href="/docs/tui/#用目标和测试驱动长任务">长任务指南</a>。MoteBench 安装包仅对获授权用户开放。</p>
           <div class="release-actions">
             <a class="btn btn-primary" href="${SITE.latestRelease}" target="_blank" rel="noreferrer">下载 v${SITE.downloadVersion} <span class="btn-arrow" aria-hidden="true">↗</span></a>
             <a class="btn btn-ghost" href="${SITE.releases}" target="_blank" rel="noreferrer">全部版本 <span class="btn-arrow" aria-hidden="true">↗</span></a>

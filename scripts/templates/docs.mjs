@@ -159,7 +159,7 @@ export function docsHomeBody(pages) {
         <div class="dhf-card dhf-card--red">
           <span class="mono">[ RELEASE ]</span>
           <h3>Mote ${SITE.moteVersion} · MoteBench ${SITE.benchVersion}</h3>
-          <p>按<a href="/docs/quickstart/#从源码构建">快速开始</a>构建 Mote v${SITE.moteVersion}。预编译包为 v${SITE.downloadVersion}。MoteBench 安装包需要私有仓库访问权限。</p>
+          <p>Mote 提供 macOS、Linux 和 Windows 可执行文件。MoteBench 安装包需要私有仓库访问权限。</p>
           <a class="link-arrow" href="${SITE.latestRelease}" target="_blank" rel="noreferrer">前往 GitHub Releases <span aria-hidden="true">↗</span></a>
         </div>
       </div>
