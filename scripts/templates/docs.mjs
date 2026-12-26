@@ -109,7 +109,7 @@ export function docsHomeBody(pages) {
       <nav class="breadcrumbs mono" aria-label="面包屑"><a href="/">首页</a><span>/</span><span>文档</span></nav>
       <div class="docs-home-hero-grid">
         <div>
-          <span class="kicker">DOCS / 文档 <em>READ, BUILD, SHIP</em></span>
+          <span class="kicker">DOCS / <em>READ, BUILD, SHIP</em></span>
           <h1 class="docs-home-title">Mote <em class="display-type">文档</em></h1>
           <p class="docs-home-lede">从第一次对话到部署服务，按场景查找操作步骤、配置和代码示例。</p>
         </div>
@@ -142,7 +142,7 @@ export function docsHomeBody(pages) {
 
       <div class="docs-directory">
         <div class="docs-dir-intro">
-          <span class="kicker">INDEX / 全部文档</span>
+          <span class="kicker">INDEX</span>
           <h2>按主题浏览</h2>
           <p>找不到方向？从上面的三个入口出发，或者直接按主题翻阅。</p>
         </div>
@@ -229,7 +229,7 @@ export function docsPageBody({ page, html, toc, prev, next }) {
     </article>
     <aside class="doc-toc" aria-label="本页目录">
       <div class="toc-sticky">
-        <span class="toc-title mono">本页目录 / ON THIS PAGE</span>
+        <span class="toc-title mono">ON THIS PAGE</span>
         <ol>${tocHtml}</ol>
         <a class="toc-top mono" href="#main">↑ 回到顶部</a>
       </div>

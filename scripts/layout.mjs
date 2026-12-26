@@ -142,21 +142,21 @@ export function footer() {
       </div>
       <div class="footer-cols">
         <div class="footer-col">
-          <h3 class="mono">产品 / PRODUCT</h3>
+          <h3 class="mono">PRODUCT</h3>
           <a href="/#kernel">Mote 内核</a>
           <a href="/#workbench">MoteBench 工作台</a>
-          <a href="/#trust">边界与安全</a>
-          <a href="/#surfaces">接入形态</a>
+          <a href="/#trust">权限与安全</a>
+          <a href="/#start">下载</a>
         </div>
         <div class="footer-col">
-          <h3 class="mono">文档 / DOCS</h3>
+          <h3 class="mono">DOCS</h3>
           <a href="/docs/quickstart/">快速开始</a>
           <a href="/docs/desktop/">MoteBench 指南</a>
           <a href="/docs/tui/">终端 TUI</a>
           <a href="/docs/configuration/">配置与沙箱</a>
         </div>
         <div class="footer-col">
-          <h3 class="mono">源码 / SOURCE</h3>
+          <h3 class="mono">SOURCE</h3>
           <a href="${SITE.github}" target="_blank" rel="noreferrer">GitHub · zhimoe/mote <span aria-hidden="true">↗</span></a>
           <a href="${SITE.sourceTag}" target="_blank" rel="noreferrer">Mote · v${SITE.moteVersion} <span aria-hidden="true">↗</span></a>
           <a href="/source/">源码导览</a>

@@ -138,7 +138,7 @@ export function sourceBody({ codeBuild, codeVerify, codeBench }) {
       <nav class="breadcrumbs mono" aria-label="面包屑"><a href="/">首页</a><span>/</span><span>Source</span></nav>
       <div class="source-hero-grid">
         <div class="source-hero-copy">
-          <span class="kicker">SOURCE / 源码 <em>READ THE MACHINE</em></span>
+          <span class="kicker">SOURCE / <em>READ THE MACHINE</em></span>
           <h1 data-reveal>从入口读懂<br><em class="display-type">Mote 内核。</em></h1>
           <p class="source-lede" data-reveal>跟随一次请求，从终端输入走到模型调用、工具审批和结果存储。选择模块查看关键文件，或直接构建本地版本。</p>
           <div class="source-actions" data-reveal>
@@ -187,7 +187,7 @@ export function sourceBody({ codeBuild, codeVerify, codeBench }) {
   <section class="source-section source-repos" aria-labelledby="repos-title">
     <div class="container">
       <header class="section-head">
-        <span class="kicker">01 / 仓库 <em>TWO REPOSITORIES</em></span>
+        <span class="kicker">01 / <em>TWO REPOSITORIES</em></span>
         <h2 id="repos-title" data-reveal>两个仓库，<br>一套<em class="display-type">执行引擎。</em></h2>
         <div class="section-side" data-reveal>
           <p>Mote 与 MoteBench 是两个仓库、同一颗内核。引擎、协议、SDK 与网关都在公开仓库里；MoteBench ${SITE.benchVersion} 已发布 macOS 与 Windows 安装包（仓库仍为私有，需授权访问）。</p>
@@ -196,7 +196,7 @@ export function sourceBody({ codeBuild, codeVerify, codeBench }) {
       </header>
       <div class="repo-cards">
         <article class="repo-card repo-card--public" data-reveal>
-          <div class="rc-head"><span class="rc-status mono"><i class="dot dot-red"></i>PUBLIC · 源码公开</span><span class="rc-lang mono">GO 1.27 · PYTHON 3.10+</span></div>
+          <div class="rc-head"><span class="rc-status mono"><i class="dot dot-red"></i>PUBLIC</span><span class="rc-lang mono">GO 1.27 · PYTHON 3.10+</span></div>
           <div class="rc-body">
             <h3 class="display-type">mote</h3>
             <p class="rc-sub">内核 · 终端 · 服务 · SDK · 网关</p>
@@ -214,7 +214,7 @@ export function sourceBody({ codeBuild, codeVerify, codeBench }) {
           </div>
         </article>
         <article class="repo-card repo-card--bench" data-reveal>
-          <div class="rc-head"><span class="rc-status mono"><i class="dot dot-ink"></i>PRIVATE · ${SITE.benchVersion} 已发布</span><span class="rc-lang mono">MYGO · REACT 19</span></div>
+          <div class="rc-head"><span class="rc-status mono"><i class="dot dot-ink"></i>PRIVATE · v${SITE.benchVersion}</span><span class="rc-lang mono">MYGO · REACT 19</span></div>
           <div class="rc-body">
             <h3 class="display-type">mote-bench</h3>
             <p class="rc-sub">原生桌面宿主 · WebView 界面 · 打包脚本</p>
@@ -239,7 +239,7 @@ export function sourceBody({ codeBuild, codeVerify, codeBench }) {
   <section class="source-section source-explorer" aria-labelledby="explorer-title">
     <div class="container">
       <header class="section-head">
-        <span class="kicker">02 / 导览 <em>READING THE SOURCE</em></span>
+        <span class="kicker">02 / <em>READING THE SOURCE</em></span>
         <h2 id="explorer-title" data-reveal>按模块<em class="display-type">读源码。</em></h2>
         <div class="section-side" data-reveal>
           <p>排查长任务时先看 runtime/goal.go，再到 engine 查看工具调用与上下文恢复。</p>
@@ -263,7 +263,7 @@ export function sourceBody({ codeBuild, codeVerify, codeBench }) {
   <section class="source-section source-build" aria-labelledby="build-title">
     <div class="container">
       <header class="section-head">
-        <span class="kicker">03 / 构建 <em>FROM SOURCE TO BINARY</em></span>
+        <span class="kicker">03 / <em>FROM SOURCE TO BINARY</em></span>
         <h2 id="build-title" data-reveal>在本地<br>把内核<em class="display-type">跑起来。</em></h2>
         <div class="section-side" data-reveal>
           <p>需要 Go 1.27 或更高版本。TUI、服务器与网关都由同一个仓库构建；Mote 的插件运行时是纯 Go 的 MoeJS，不需要 Node.js。</p>
@@ -297,7 +297,7 @@ export function sourceBody({ codeBuild, codeVerify, codeBench }) {
 
       <div class="verify-block" id="verify" data-reveal>
         <div class="verify-copy">
-          <span class="kicker">VERIFY / 验证</span>
+          <span class="kicker">VERIFY</span>
           <h3>证据，比口号重要。</h3>
           <p>CI 在 Linux 与 Windows 上运行格式检查、golangci-lint、<code>go test ./...</code>、<code>go vet ./...</code> 与竞态测试；脚本与文档引用也有独立校验。真实容器端到端、出口网络策略与压力测试仍待验收——路线图把它们写得清清楚楚。</p>
           <div class="verify-badges mono"><span>gofmt</span><span>golangci-lint</span><span>go test -race</span><span>Windows smoke</span><span>verify-refs.py</span></div>
@@ -313,7 +313,7 @@ export function sourceBody({ codeBuild, codeVerify, codeBench }) {
     <div class="container">
       <div class="release-card" data-reveal>
         <div class="release-copy">
-          <span class="kicker">04 / 发布 <em>RELEASES</em></span>
+          <span class="kicker">04 / <em>RELEASES</em></span>
           <h2 id="release-title">Mote <span class="display-type">${SITE.moteVersion}</span></h2>
           <p>下载对应平台的程序并用 SHA256SUMS 校验。输入 /goal 即可开始长任务，详见<a href="/docs/tui/#用目标和测试驱动长任务">长任务指南</a>。MoteBench 安装包仅对获授权用户开放。</p>
           <div class="release-actions">

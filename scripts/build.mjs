@@ -259,13 +259,12 @@ async function main() {
   const assets = await buildAssets();
 
   /* ---------- Home ---------- */
-  const codePanes = CODE_SAMPLES.map((s) => ({
-    id: s.id,
-    tab: s.tab,
-    sub: s.sub,
-    note: s.note,
-    html: codeWindow({ code: s.code, lang: s.lang, title: s.title, meta: s.meta }),
-  }));
+  const codePanes = Object.fromEntries(
+    Object.entries(CODE_SAMPLES).map(([id, s]) => [
+      id,
+      codeWindow({ code: s.code, lang: s.lang, title: s.title, meta: s.meta }),
+    ]),
+  );
 
   const homeHtml = fullPage({
     headOpts: {

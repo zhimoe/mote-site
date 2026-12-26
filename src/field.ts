@@ -51,17 +51,23 @@ export function initField() {
   const start = clouds[0].slice();
   let form = 0, blend = 1, time = 0, visible = false, paused = reduced.matches;
   let targetX = 0, targetY = 0, rx = 0, ry = 0, last = 0, frame = 0;
+  // 0 at the top of the page, 1 once the hero has scrolled away: the cloud
+  // contracts toward its centre, handing off to the kernel core below.
+  let collapse = 0, scrollFrame = 0;
+  const hero = canvas.closest<HTMLElement>(".hero");
 
   function draw() {
     const w = canvas!.width, h = canvas!.height;
-    const scale = Math.min(w * .445, h * .46);
+    const c = collapse * collapse * (3 - 2 * collapse);
+    const scale = Math.min(w * .445, h * .46) * (1 - .62 * c);
+    const spread = 1 - c;
     const ax = .11 * Math.sin(time * .55) + ry, ay = .19 * Math.sin(time * .42) + rx;
     const sx = Math.sin(ax), cx = Math.cos(ax), sy = Math.sin(ay), cy = Math.cos(ay);
     const to = clouds[form], k = blend * blend * (3 - 2 * blend);
     sizes.fill(0);
     for (let i = 0; i < to.length; i += 3) {
-      const x = start[i] + (to[i] - start[i]) * k + dust[i];
-      const y = start[i+1] + (to[i+1] - start[i+1]) * k + dust[i+1];
+      const x = start[i] + (to[i] - start[i]) * k + dust[i] * spread;
+      const y = start[i+1] + (to[i+1] - start[i+1]) * k + dust[i+1] * spread;
       const z = start[i+2] + (to[i+2] - start[i+2]) * k;
       const xx = x * cy - z * sy, zz = z * cy + x * sy;
       const yy = y * cx - zz * sx, depth = zz * cx + y * sx;
@@ -106,6 +112,19 @@ export function initField() {
     schedule();
   }).observe(canvas);
   document.addEventListener("visibilitychange", schedule);
+  function onScroll() {
+    scrollFrame = 0;
+    const span = (hero?.offsetHeight || innerHeight) * .85;
+    const next = Math.min(1, Math.max(0, scrollY / span));
+    if (Math.abs(next - collapse) < .002) return;
+    collapse = next;
+    canvas!.style.opacity = String(1 - .75 * collapse);
+    canvas!.style.transform = `translateY(${(collapse * 90).toFixed(1)}px)`;
+    if (visible && !frame) draw();
+  }
+  addEventListener("scroll", () => {
+    if (!scrollFrame && !reduced.matches) scrollFrame = requestAnimationFrame(onScroll);
+  }, { passive: true });
   canvas.addEventListener("pointermove", e => {
     if (e.pointerType === "touch" || paused) return;
     targetX = (e.offsetX / canvas.clientWidth - .5) * .68;
