@@ -6,6 +6,8 @@ en: MOTEBENCH
 updated: 2026-12-26
 ---
 
+MoteBench {{benchVersion}} 内置 Mote {{moteVersion}}。最多同时打开 5 个会话标签页。打开第 6 个时，工作台会关闭最久未使用的标签页。右键点击要保留的标签，选择「关闭其他标签页」即可集中处理当前任务。
+
 MoteBench 是面向开发者的原生 Agent 桌面工作台：以 [Mote](/docs/architecture/) 为内核，MyGo 提供原生窗口与 IPC，Go 宿主负责工作区、会话、Git、终端、规则、技能、MCP 与自动化，WebView 承载 React 19 界面。安装包已包含 Mote，**运行时不依赖 Node.js**。
 
 ![MoteBench 对话与审批界面](/assets/shots/chat.webp "MoteBench 浅色界面：工具时间线、计划看板、写入审批与上下文面板")

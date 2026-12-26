@@ -64,6 +64,8 @@ MCP Server 在 `config.json` 的 `mcp_servers` 中配置，支持 `stdio`、`htt
 
 - `deferred: true` 的工具不会全部塞进首轮上下文，模型先通过工具搜索发现再调用；`tool_search` 的激活按会话保持，系统提示中的 `<tools>` 与 `<tool_rules>` 由活动工具的提示元数据生成，而不是硬编码工具列表。
 - `required: true` 的 Server 会被 `/readyz` 就绪探针检查。
+- 服务端提供资源时，用 `mcp_list_resources` 查找 URI，再用 `mcp_read_resource` 读取内容。多个服务提供相同 URI 时需要指定 `server`。
+- 用 `mcp_list_prompts` 查找提示模板，再用 `mcp_get_prompt` 传入模板名和参数获取内容。
 - 远程 MCP 支持 OAuth 2.1：`mote mcp login remote` 走 PKCE S256 授权，凭据按工作区哈希保存在数据目录的 `mcp-oauth/` 下，到期前 30 秒或收到 401 时自动续期一次。
 - MCP 工具输出标记为不可信数据；进入当前轮次后，后续执行与外部访问会重新要求审批。
 

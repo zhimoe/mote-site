@@ -63,6 +63,7 @@ mote rpc            # 双向 JSON-RPC 2.0 over stdio：面向宿主应用
 mote serve          # 内嵌 Web Terminal + HTTP / SSE / WebSocket API
 ```
 
+- `mote acp` 使用 ACP v1。编辑器可用 `session/load` 加载已有会话并回放历史，也可通过配置选项调整会话设置。
 - `mote acp` 在 `initialize` 中声明 `promptCapabilities.image=true`；`session/prompt` 支持 `text` 与 `image` 内容块，图片需为 `image/*` MIME 类型与 base64 数据，单次最多 4 张、解码后合计不超过 20 MiB。
 - `mote rpc` 面向宿主应用，支持流式事件、审批回调、提问、计划与实时 `audit` 推送；会话内事件带递增 `seq`，可重放。
 - HTTP / SSE / WS 的完整路由与认证见 [Web Terminal 与 HTTP API](/docs/web-api/)。

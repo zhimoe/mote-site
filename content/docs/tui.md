@@ -8,6 +8,8 @@ updated: 2026-12-26
 
 `mote` 打开交互式 TUI。命令只在单行输入以 `/` 开头时触发；`@path` 和图片附件会随下一次普通 prompt 发送。TUI 与 MoteBench、Web Terminal、HTTP API 共享同一个引擎与会话存储。启动时会在后台准备共享 Python / Node 运行环境并发现内置 `pdf` / `docx` / `xlsx` / `pptx` 技能（见[配置、信任与沙箱](/docs/configuration/#共享运行环境与内置技能)）。
 
+首条消息发出后，启动横幅会自动隐藏。恢复已有对话时会直接显示历史。运行中提交的排队消息显示在输入框上方，粘贴多行文本时保留换行。
+
 ## 启动
 
 ```sh

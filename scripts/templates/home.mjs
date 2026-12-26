@@ -93,7 +93,7 @@ export const ENTRIES = [
     cat: "EDITOR",
     cmd: "mote acp · mote rpc",
     title: "ACP · JSON-RPC",
-    desc: "mote acp 接入支持 Agent Client Protocol 的编辑器；mote rpc 为宿主应用提供双向 JSON-RPC 2.0 stdio 服务。",
+    desc: "mote acp 支持 ACP v1 会话加载与历史回放；mote rpc 为宿主应用提供双向 JSON-RPC 2.0 stdio 服务。",
     points: [
       "ACP 支持 text 与 image 内容块",
       "RPC 推送流式事件、审批、提问与审计流",
@@ -564,7 +564,7 @@ export function homeBody({ codePanes }) {
         <article class="dl-card dl-card--bench">
           <div class="dl-head mono"><span>MOTEBENCH v${SITE.benchVersion}</span><span class="dl-badge">ACCESS REQUIRED</span></div>
           <h3>MoteBench 桌面版</h3>
-          <p>内置 Mote 内核的原生工作台。安装包发布在私有仓库，需要 mote-bench 访问权限。</p>
+          <p>内置 Mote ${SITE.moteVersion}，可切换最近使用的 5 个会话标签页。安装包发布在私有仓库，需要 mote-bench 访问权限。</p>
           <div class="dl-links">
             <a href="${SITE.latestBenchRelease}" target="_blank" rel="noreferrer">macOS <small class="mono">DMG</small><span aria-hidden="true">↗</span></a>
             <a href="${SITE.latestBenchRelease}" target="_blank" rel="noreferrer">Windows <small class="mono">NSIS</small><span aria-hidden="true">↗</span></a>

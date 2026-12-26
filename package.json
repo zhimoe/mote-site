@@ -1,7 +1,7 @@
 {
   "name": "mote-website",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.4.2",
   "type": "module",
   "description": "Official website for Mote and MoteBench — mote.zhi.moe",
   "scripts": {

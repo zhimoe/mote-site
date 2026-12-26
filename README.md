@@ -15,7 +15,7 @@ npm run dev
 
 ## 内容维护
 
-- **版本**。在 `content/site.mjs` 分别维护 Mote 主版本（源码标签）、预编译包版本和 MoteBench 安装包版本。先确认 GitHub Releases 有对应文件。标签可能早于二进制发布。文档正文使用 `{{moteVersion}}`、`{{downloadVersion}}` 和 `{{benchVersion}}`。
+- **版本**。从 2.4.2 起，`content/site.mjs` 中的 `moteVersion` 同时用于源码、CLI 和 MoteBench 下载。若安装包延后发布，可单独指定对应版本。先确认 GitHub Releases 有对应文件。标签可能早于二进制发布。文档正文使用 `{{moteVersion}}`、`{{downloadVersion}}` 和 `{{benchVersion}}`。
 - **文档**。`content/docs/*.md` 的 frontmatter 包含 title、description、group、en 和 updated。新增页面还需登记到 `content/site.mjs` 的 DOC_GROUPS。搜索索引按二级标题切分。
 - **页面**。`scripts/templates/` 管理首页、文档和源码页，`scripts/layout.mjs` 管理共享导航与元信息。交互和样式在 `src/`。首页粒子图支持暂停、减少动态效果和离屏停绘。
 - **资源**。`public/assets/shots/` 保存桌面演示截图。品牌改版时同步检查 `public/assets/og.png`（1200 × 630）。Instrument Sans 和 JetBrains Mono 已自托管，中文使用系统无衬线字体。只有更新西文字体时才需要 `npm run fonts`，依赖 curl、pyftsubset 和 Brotli。
