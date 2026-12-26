@@ -1,5 +1,5 @@
 import { SITE } from "../../content/site.mjs";
-import { esc, sparkSvg, windowBar } from "../layout.mjs";
+import { esc, sparkSvg } from "../layout.mjs";
 
 /* ------------------------------------------------------------------ */
 /* Data                                                                */
@@ -16,7 +16,7 @@ export const ORBIT_DATA = [
     cat: "SURFACE / 桌面",
     title: "MoteBench",
     en: "The desk, built around the kernel.",
-    desc: "原生桌面工作台。MyGo 打开系统窗口，React 19 承载界面，Go 宿主管理标签、文件、Git、终端与自动化；内置 Mote 2.2.0 runtime，每个工作区按需拉起独立的 mote serve，只监听 127.0.0.1 并使用随机令牌。",
+    desc: "原生桌面工作台。MyGo 打开系统窗口，React 19 承载界面，Go 宿主管理标签、文件、Git、终端与自动化；内置 Mote 运行时，每个工作区按需拉起独立的 mote serve，只监听 127.0.0.1 并使用随机令牌。",
     points: [
       "多标签会话、图片与文件附件、审批卡片与结构化提问同屏呈现",
       "CodeMirror 6 编辑器、PTY 终端、逐 Hunk 暂存与隔离 worktree",
@@ -241,7 +241,7 @@ const orbitDetail = (n) => `
     <span class="kd-cat">${esc(n.cat)}</span>
   </div>
   <h3 class="kd-title">${esc(n.title)}</h3>
-  <p class="kd-en serif">${esc(n.en)}</p>
+  <p class="kd-en display-type">${esc(n.en)}</p>
   <p class="kd-desc">${esc(n.desc)}</p>
   <ul class="kd-points">
     ${n.points.map((p) => `<li><span class="kd-bullet" aria-hidden="true">✦</span><span>${esc(p)}</span></li>`).join("")}
@@ -251,32 +251,12 @@ const orbitDetail = (n) => `
     <a class="link-arrow" href="${n.link}">${esc(n.linkLabel)} <span aria-hidden="true">→</span></a>
   </div>`;
 
-const tickerItems = [
-  ["读仓库", "Read"],
-  ["写补丁", "Edit"],
-  ["跑测试", "Test"],
-  ["看 Diff", "Review"],
-  ["批权限", "Approve"],
-  ["回退", "Rewind"],
-  ["合并", "Merge"],
-  ["交给你", "Ship"],
-];
-
-function tickerGroup(hidden = false) {
-  return `<div class="ticker-group"${hidden ? ' aria-hidden="true"' : ""}>${tickerItems
-    .map(
-      ([zh, en]) =>
-        `<span class="ticker-item"><span class="ticker-zh">${zh}</span><span class="ticker-en serif">${en}</span></span><span class="ticker-star" aria-hidden="true">✦</span>`,
-    )
-    .join("")}</div>`;
-}
-
 function trustTabs() {
   const items = [
     ["policy", "01", "策略引擎", "先判定，再动手"],
     ["approval", "02", "审批与提问", "把决定权留在你手里"],
     ["sandbox", "03", "OS 沙箱", "在边界内执行"],
-    ["rewind", "04", "快照与回退", "每一步都可撤回"],
+    ["rewind", "04", "快照与回退", "先预览文件差异"],
     ["worktree", "05", "隔离工作树", "并行，但不互相踩踏"],
   ];
   return items
@@ -319,7 +299,7 @@ export function homeBody({ codePanes }) {
 
   const tourImages = TOUR_DATA.map(
     (t, i) =>
-      `<img src="${t.img}" width="1512" height="786" alt="${esc(t.alt)}" class="tour-img${i === 0 ? " is-active" : ""}" data-tour-img="${t.id}" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`,
+      `<img src="${t.img}" width="1512" height="786" alt="${esc(t.alt)}" class="tour-img${i === 0 ? " is-active" : ""}" data-tour-img="${t.id}" loading="lazy" decoding="async">`,
   ).join("\n          ");
 
   const surfaceTabs = codePanes
@@ -348,91 +328,46 @@ export function homeBody({ codePanes }) {
   return `
 <main id="main">
   <!-- ============================== HERO ============================== -->
-  <section class="hero" id="top" aria-labelledby="hero-title">
-    <div class="hero-grid-bg" aria-hidden="true"></div>
-    <canvas class="hero-canvas" id="mote-field" aria-hidden="true"></canvas>
+  <section class="hero" aria-labelledby="hero-title">
     <div class="container hero-inner">
       <div class="hero-copy">
-        <p class="hero-meta">
-          <span class="pill pill-red"><i class="pill-dot" aria-hidden="true"></i>MOTE ${SITE.moteVersion}</span>
-          <span class="pill">MOTEBENCH ${SITE.benchVersion}</span>
-          <span class="hero-meta-text mono">GO ${SITE.goVersion} · TERMINAL / DESKTOP / WEB</span>
-        </p>
-        <h1 class="hero-title" id="hero-title">
-          <span class="title-line"><span class="title-inner">一粒微尘，</span><span class="title-star" aria-hidden="true">✦</span></span>
-          <span class="title-line"><span class="title-inner">落成<em>整个</em>工作台。</span></span>
-        </h1>
-        <p class="hero-lede">Mote 是用 Go 写成的 Agent 运行时，MoteBench 是长在它上面的原生桌面工作台。同一颗内核：在终端里雷厉风行，也能把对话、Diff、终端、Git 与自动化，安静地摆进一张桌面。</p>
+        <a class="hero-version mono" href="${SITE.sourceTag}" target="_blank" rel="noreferrer">
+          <i></i> MOTE v${SITE.moteVersion} <span>查看源码</span> ↗
+        </a>
+        <h1 id="hero-title">Mote${sparkSvg()}</h1>
+        <p class="hero-tag">从终端到工作台。</p>
+        <p class="hero-lede">Mote 是用 Go 编写的 Agent 运行时。在终端处理任务，在 MoteBench 审查改动，或用 SDK 接入你的应用。</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="/docs/quickstart/" data-magnetic>开始使用 <span class="btn-arrow" aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost" href="#workbench" data-magnetic>探索 MoteBench <span class="btn-arrow" aria-hidden="true">↓</span></a>
-        </div>
-        <ul class="hero-facts" aria-label="支持平台与模型">
-          <li><strong>macOS</strong> arm64</li>
-          <li><strong>Windows</strong> x64</li>
-          <li><strong>Linux</strong> amd64</li>
-          <li><strong>模型</strong> DeepSeek · OpenAI · Anthropic · 兼容端点</li>
-        </ul>
-      </div>
-
-      <div class="hero-stage" id="hero-stage">
-        <div class="hero-sun" aria-hidden="true"></div>
-        <div class="hero-ring hero-ring-a" aria-hidden="true"></div>
-        <div class="hero-ring hero-ring-b" aria-hidden="true"></div>
-        <div class="hero-word serif" aria-hidden="true">mote</div>
-        <span class="hero-spark hero-spark-a" aria-hidden="true">${sparkSvg()}</span>
-        <span class="hero-spark hero-spark-b" aria-hidden="true">${sparkSvg()}</span>
-
-        <figure class="hero-window" id="hero-window" aria-label="MoteBench 浅色界面预览">
-          ${windowBar("MoteBench — aurora", "macOS · 2.2")}
-          <img src="/assets/shots/changes.webp" width="1512" height="786" alt="MoteBench 浅色界面：对话与审批卡片、Git 文件列表和逐行 Diff 并列展示" fetchpriority="high" decoding="async">
-        </figure>
-
-        <div class="float-card float-terminal" aria-hidden="true">
-          <div class="ft-top mono"><span class="ft-dot"></span><span>mote — zsh</span><span class="ft-top-right">auto</span></div>
-          <div class="ft-body mono">
-            <p><span class="prompt">›</span> 修复 refresh 测试的竞态，补上回归测试</p>
-            <p class="dim"><span class="ok">✓</span> 读取 tests/auth.test.ts <span class="dur">12ms</span></p>
-            <p class="dim"><span class="ok">✓</span> 应用补丁 src/lib/refresh.ts <span class="add">+18</span> <span class="del">−4</span></p>
-            <p><span class="ok">✓</span> pnpm test <span class="ok">18 passed</span></p>
-          </div>
-        </div>
-
-        <div class="float-card float-badge" aria-hidden="true">
-          <span class="fb-kicker mono">SESSION · s1</span>
-          <strong class="fb-num serif">3<span>/5</span></strong>
-          <span class="fb-label">计划推进中</span>
-          <span class="fb-bar"><i></i></span>
+          <a class="btn btn-primary" href="/docs/quickstart/">快速开始 <span class="btn-arrow">→</span></a>
+          <a class="btn btn-ghost" href="#workbench">探索 MoteBench <span class="btn-arrow">↓</span></a>
         </div>
       </div>
-
-      <div class="hero-foot">
-        <a href="#kernel" class="scroll-cue mono"><span class="scroll-dot" aria-hidden="true"></span> SCROLL · 向下看看内核</a>
-        <div class="hero-foot-index mono" aria-hidden="true">
-          <span>01 内核</span><span>02 工作台</span><span>03 边界</span><span>04 入口</span>
+      <div class="field">
+        <canvas id="mote-field" aria-hidden="true"></canvas>
+        <div class="field-controls" role="group" aria-label="切换粒子形态" hidden>
+          <button type="button" data-form="0" aria-pressed="true" aria-label="环流"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="6" transform="rotate(-35 12 12)"/><ellipse cx="12" cy="12" rx="6" ry="3" transform="rotate(-35 12 12)"/></svg></button>
+          <button type="button" data-form="1" aria-pressed="false" aria-label="波形"><svg viewBox="0 0 24 24"><path d="M2 12Q7 0 12 12T22 12M2 17Q7 5 12 17T22 17"/></svg></button>
+          <button type="button" data-form="2" aria-pressed="false" aria-label="星球"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></button>
+          <button type="button" data-pause aria-label="暂停动画"><svg viewBox="0 0 24 24"><path d="M9 6v12m6-12v12" stroke-width="3"/></svg></button>
         </div>
       </div>
     </div>
+    <nav class="container chapter-links" aria-label="首页章节">
+      <a href="#kernel"><small>01</small>运行内核<span>↘</span></a>
+      <a href="#workbench"><small>02</small>桌面工作台<span>↘</span></a>
+      <a href="#trust"><small>03</small>权限与回退<span>↘</span></a>
+      <a href="#surfaces"><small>04</small>开发者接入<span>↘</span></a>
+    </nav>
   </section>
-
-  <!-- ============================== TICKER ============================== -->
-  <div class="marquee" aria-hidden="true">
-    <div class="ticker">
-      <div class="ticker-track">
-        ${tickerGroup(false)}
-        ${tickerGroup(true)}
-      </div>
-    </div>
-  </div>
 
   <!-- ============================== KERNEL ============================== -->
   <section class="section kernel" id="kernel" aria-labelledby="kernel-title">
     <div class="container">
       <header class="section-head">
         <span class="kicker">01 / 内核 <em>THE KERNEL</em></span>
-        <h2 id="kernel-title" data-reveal>一粒微尘里，<br>藏着整套<em class="serif">执行循环。</em></h2>
+        <h2 id="kernel-title" data-reveal>八种接入方式，<br>同一套<em class="display-type">执行循环。</em></h2>
         <div class="section-side" data-reveal>
-          <p>Mote 是一枚 Go 运行时。模型、工具、权限、沙箱、会话与回退都在同一个循环里发生——用终端、桌面还是 API 进来，都只是换了一扇门。</p>
+          <p>选择一个入口，查看它如何调用模型、使用工具和处理审批。</p>
           <a class="link-arrow" href="/docs/architecture/">深入架构 <span aria-hidden="true">→</span></a>
         </div>
       </header>
@@ -479,22 +414,18 @@ export function homeBody({ codePanes }) {
         </aside>
       </div>
 
-      <div class="figures" data-reveal>
-        <div class="figure">
-          <span class="figure-num serif">01</span>
-          <div class="figure-copy"><strong>单二进制</strong><p>循环、工具与插件运行时都在一个可执行文件里，MoeJS 纯 Go、无 CGO。</p></div>
+      <div class="goal-sample" data-reveal>
+        <div>
+          <span class="mono">TUI / v${SITE.moteVersion}</span>
+          <h3>把验收条件写进任务。</h3>
+          <p>用 <code>/goal</code> 指定测试命令和轮数上限。每轮保留验证结果，失败时带着错误信息继续修复。</p>
+          <a class="link-arrow" href="/docs/tui/#用目标和测试驱动长任务">查看长任务指南 <span>→</span></a>
         </div>
-        <div class="figure">
-          <span class="figure-num serif">04</span>
-          <div class="figure-copy"><strong>模型适配</strong><p>DeepSeek、OpenAI、Anthropic 与任意 OpenAI 兼容端点，按 profile 切换。</p></div>
-        </div>
-        <div class="figure">
-          <span class="figure-num serif">∞</span>
-          <div class="figure-copy"><strong>同一会话</strong><p>桌面、终端、编辑器与 HTTP 客户端共享引擎、权限与会话存储。</p></div>
-        </div>
-        <div class="figure">
-          <span class="figure-num serif">0</span>
-          <div class="figure-copy"><strong>Node 运行时</strong><p>MoteBench 运行时不依赖 Node.js；构建前端时才需要 Node 20+。</p></div>
+        <div class="goal-terminal mono">
+          <div class="goal-label">MOTE TUI <span>示例 · Go 项目</span></div>
+          <div class="cta-command"><code>/goal --verify "go test ./..." --cycles 5 修复空输入引发的崩溃，补回归测试</code><button class="copy-code mono" type="button" data-copy-cmd aria-label="复制目标命令"><span>复制</span></button></div>
+          <p><b>01</b> go test ./... <span>FAIL</span></p>
+          <p><b>02</b> go test ./... <span>PASS</span></p>
         </div>
       </div>
     </div>
@@ -506,7 +437,7 @@ export function homeBody({ codePanes }) {
     <div class="container">
       <header class="section-head">
         <span class="kicker">02 / 工作台 <em>MOTEBENCH</em></span>
-        <h2 id="workbench-title" data-reveal>一块屏幕，<br>接管从想法到<em class="serif">合并</em>的距离。</h2>
+        <h2 id="workbench-title" data-reveal>在桌面上，<br>审查每一处<em class="display-type">改动。</em></h2>
         <div class="section-side" data-reveal>
           <p>以 Mote 为内核，MyGo 提供原生窗口，React 19 承载界面。不是把网页塞进壳里：工作区、会话桥、Git、PTY、检查点与定时调度，都由 Go 宿主直接托底。</p>
           <a class="link-arrow" href="/docs/desktop/">MoteBench 完整指南 <span aria-hidden="true">→</span></a>
@@ -618,7 +549,7 @@ export function homeBody({ codePanes }) {
             <p>Cron 表达式实时校验下次运行时间，支持复用会话、指定模型，并在关窗后驻留托盘继续调度。</p>
           </div>
           <div class="mini-cron" aria-hidden="true">
-            <div class="mc-time serif">09:00</div>
+            <div class="mc-time display-type">09:00</div>
             <div class="mc-side">
               <span class="mc-cron mono">0 9 * * 1–5</span>
               <span class="mc-name">每周依赖巡检</span>
@@ -682,7 +613,7 @@ export function homeBody({ codePanes }) {
     <div class="container">
       <header class="section-head">
         <span class="kicker">03 / 边界 <em>AUTONOMY, WITH A BRAKE</em></span>
-        <h2 id="trust-title" data-reveal>放手，<br>但<em class="serif">不失控。</em></h2>
+        <h2 id="trust-title" data-reveal>哪些操作，<br>需要你<em class="display-type">确认？</em></h2>
         <div class="section-side" data-reveal>
           <p>让 Agent 自主工作和让它不闯祸，不该是二选一。Mote 把权限判断、人工审批、OS 沙箱、不可信输出隔离与文件快照回退，焊进每一次工具调用。</p>
           <a class="link-arrow" href="/docs/configuration/">配置、信任与沙箱 <span aria-hidden="true">→</span></a>
@@ -821,7 +752,7 @@ export function homeBody({ codePanes }) {
       </div>
 
       <div class="trust-notes" data-reveal>
-        <div class="trust-note"><span class="tn-num mono">A</span><strong>敏感操作永远要确认</strong><p>写 .env / 凭据 / .git、访问凭据的命令，在包括 yolo 在内的所有模式下都需要审批，且不会被会话内持续授权绕过。</p></div>
+        <div class="trust-note"><span class="tn-num mono">A</span><strong>保护 Git 元数据</strong><p>直接写入 .git 元数据会被拒绝。敏感文件和凭据访问有额外限制，切换到 yolo 也不能跳过。</p></div>
         <div class="trust-note"><span class="tn-num mono">B</span><strong>不可信内容带污点</strong><p>网页抓取、搜索、浏览器、MCP、插件与技能资源输出进入当前轮次后，后续执行与外部访问重新走审批。</p></div>
         <div class="trust-note"><span class="tn-num mono">C</span><strong>每个决定都有记录</strong><p>审批决定、权限判断、内部工具调用与宿主操作写入本地审计记录，可用 mote audit 或 API 查询。</p></div>
       </div>
@@ -833,7 +764,7 @@ export function homeBody({ codePanes }) {
     <div class="container">
       <header class="section-head">
         <span class="kicker">04 / 入口 <em>EVERY DOOR, ONE ENGINE</em></span>
-        <h2 id="surfaces-title" data-reveal>从你的终端，<br>到你正在造的<em class="serif">产品。</em></h2>
+        <h2 id="surfaces-title" data-reveal>从命令行，<br>接入你的<em class="display-type">产品。</em></h2>
         <div class="section-side" data-reveal>
           <p>不想换编辑器，就用 ACP；想把 Agent 藏进自己的服务，就调 HTTP 或 SDK。入口不同，落到的是同一套会话引擎、工具与审批。</p>
           <a class="link-arrow" href="/docs/sdk/">查看全部接入方式 <span aria-hidden="true">→</span></a>
@@ -858,8 +789,8 @@ export function homeBody({ codePanes }) {
     <div class="cta-orbit cta-orbit-b" aria-hidden="true"></div>
     <div class="container cta-inner">
       <span class="kicker">05 / 开始 <em>START HERE</em></span>
-      <h2 id="cta-title" data-reveal>让下一件事，<br>从一粒<span class="serif">微尘</span>开始。</h2>
-      <p class="cta-lede" data-reveal>读文档，挑一个入口；或者直接翻开源码，看一颗 Agent 内核如何运转。</p>
+      <h2 id="cta-title" data-reveal>开始第一个<span class="display-type">任务。</span></h2>
+      <p class="cta-lede" data-reveal>在 Mote v${SITE.moteVersion} 源码目录中运行以下命令，或下载 v${SITE.downloadVersion} 的可执行文件。</p>
       <div class="cta-actions" data-reveal>
         <a class="btn btn-primary" href="/docs/quickstart/" data-magnetic>阅读快速开始 <span class="btn-arrow" aria-hidden="true">→</span></a>
         <a class="btn btn-ghost" href="/source/" data-magnetic>查看 Source <span class="btn-arrow" aria-hidden="true">↗</span></a>

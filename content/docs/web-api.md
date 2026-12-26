@@ -3,7 +3,7 @@ title: Web Terminal 与 HTTP API
 description: 启动 mote serve，用 Bearer Token 创建会话、提交异步轮次、消费 SSE / WebSocket 事件，并了解审批、文件、产物与探针接口。
 group: 接入与部署
 en: WEB TERMINAL & API
-updated: 2026-12-20
+updated: 2026-12-26
 ---
 
 `mote serve` 是一个单进程服务：内嵌 Web Terminal、HTTP API、SSE 与同源 WebSocket。HTTP 客户端与 MoteBench、TUI 使用同一套会话引擎，事件带递增 `seq` 并支持断线续传。
@@ -134,4 +134,4 @@ MOTE_SERVE_TOKEN=… mote serve --files --workspace /srv/work
 - [Go、Python 与 TypeScript SDK](/docs/sdk/)：把 HTTP 与 SSE 封装成客户端
 - [多租户网关](/docs/gateway/)：登录、RBAC、配额与 Docker worker
 - [配置、信任与沙箱](/docs/configuration/)：文件上限、出口策略与部署边界
-- 仓库原文：[docs/web-api.md](https://github.com/zhimoe/mote/blob/main/docs/web-api.md)
+- 相关源码与文档：[docs/web-api.md](https://github.com/zhimoe/mote/blob/main/docs/web-api.md)

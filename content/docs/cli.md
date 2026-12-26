@@ -3,7 +3,7 @@ title: 命令行与脚本
 description: Headless 单次调用、JSON / JSONL 输出、JSON Schema 校验、ACP 与 JSON-RPC、mote serve 参数、共享运行环境与审查回退命令。
 group: 使用 Mote
 en: CLI & SCRIPTS
-updated: 2026-12-20
+updated: 2026-12-26
 ---
 
 `mote` 既是交互式 TUI，也是可脚本化的 headless CLI。同一套引擎、工具、权限与审计：脚本里怎么跑，终端里就怎么跑。TUI、单次执行（`-p` / `run` / `exec`）与 `serve` 启动时会在后台准备共享 Python / Node 运行环境并发现内置文档技能；`rpc` 与 `acp` 不主动触发准备，仅使用已有环境（见 [配置、信任与沙箱](/docs/configuration/#共享运行环境与内置技能)）。
@@ -112,4 +112,4 @@ mote serve --port 4096 &          # 再查 HTTP API
 - [终端 TUI](/docs/tui/)：交互模式下的 slash 命令与模式切换
 - [子代理与工作树](/docs/agents/)：`spawn_agent` 与合并流程
 - [扩展指南](/docs/extensions/)：MCP、插件、Skills 与 Codemode
-- 仓库原文：[docs/cli.md](https://github.com/zhimoe/mote/blob/main/docs/cli.md)
+- 相关源码与文档：[CLI 入口](https://github.com/zhimoe/mote/tree/main/internal/cli)

@@ -3,10 +3,10 @@ title: Go、Python 与 TypeScript SDK
 description: 在 Go 进程中直接嵌入 Mote 运行时，或用 Python / TypeScript 的 HTTP、SSE、子进程 RPC 与网关客户端驱动同一套会话引擎。
 group: 接入与部署
 en: GO · PYTHON · TYPESCRIPT SDK
-updated: 2026-12-20
+updated: 2026-12-26
 ---
 
-三种嵌入方式：**Go SDK** 把运行时装进同一个进程；**Python SDK** 通过 `mote serve` 的 HTTP/SSE 接口，或把 `mote rpc` 作为子进程启动；**TypeScript SDK** 零运行时依赖，覆盖 HTTP/SSE、子进程 RPC 与网关客户端。SDK 版本随 Mote 发布同步（当前 `2.2.0`）。
+三种嵌入方式：**Go SDK** 把运行时装进同一个进程；**Python SDK** 通过 `mote serve` 的 HTTP/SSE 接口，或把 `mote rpc` 作为子进程启动；**TypeScript SDK** 零运行时依赖，覆盖 HTTP/SSE、子进程 RPC 与网关客户端。安装仓库中的 SDK 时，请使用与内核相同的标签，避免混用主分支和旧版二进制。
 
 HTTP 事件对象原样透传 `queue_update.promoted_id` 与 `turn_start.user_message_id`：客户端可用它们升级队列项与乐观消息，并在持久历史到达后按 ID 去重（见 [Web Terminal 与 HTTP API](/docs/web-api/#排队重试与重连)）。
 
@@ -194,4 +194,4 @@ console.log(result.text, result.toolCalls, result.stopReason, result.trace);
 
 - [Web Terminal 与 HTTP API](/docs/web-api/)：接口契约与事件格式
 - [架构与安全](/docs/architecture/)：一轮请求如何执行
-- 仓库原文：[docs/sdk.md](https://github.com/zhimoe/mote/blob/main/docs/sdk.md) · [TypeScript SDK README](https://github.com/zhimoe/mote/blob/main/sdk/typescript/README.md) · [Python SDK README](https://github.com/zhimoe/mote/blob/main/sdk/python/README.md)
+- 相关源码与文档：[Go SDK](https://github.com/zhimoe/mote/tree/main/pkg/mote) · [TypeScript SDK README](https://github.com/zhimoe/mote/blob/main/sdk/typescript/README.md) · [Python SDK README](https://github.com/zhimoe/mote/blob/main/sdk/python/README.md)

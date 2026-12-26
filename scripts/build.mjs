@@ -16,18 +16,7 @@ const DIST = path.join(ROOT, "dist");
 const PUBLIC = path.join(ROOT, "public");
 const DOCS_DIR = path.join(ROOT, "content", "docs");
 
-const FONTS_HOME = [
-  "noto-serif-sc-900.woff2",
-  "instrument-serif-italic.woff2",
-  "instrument-sans.woff2",
-  "jetbrains-mono.woff2",
-];
-const FONTS_INNER = [
-  "noto-serif-sc-700.woff2",
-  "instrument-serif-regular.woff2",
-  "instrument-sans.woff2",
-  "jetbrains-mono.woff2",
-];
+const FONTS = ["instrument-sans.woff2", "jetbrains-mono.woff2"];
 
 function rimraf(dir) {
   fs.rmSync(dir, { recursive: true, force: true });
@@ -119,7 +108,7 @@ function loadDocs() {
   const pages = files.map((file) => {
     const slug = file.replace(/\.md$/, "");
     const raw = fs.readFileSync(path.join(DOCS_DIR, file), "utf8");
-    const { data, body } = parseFrontmatter(raw);
+    const { data, body } = parseFrontmatter(raw.replace(/{{(moteVersion|benchVersion|downloadVersion)}}/g, (_, key) => SITE[key]));
     return {
       slug,
       file,
@@ -222,7 +211,7 @@ function notFoundPage() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light only">
-  <meta name="theme-color" content="#f3efe6">
+  <meta name="theme-color" content="#fafaf8">
   <title>404 · 这粒微尘走丢了 · Mote</title>
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" sizes="64x64" href="/assets/brand/favicon-64.png">
@@ -231,8 +220,8 @@ function notFoundPage() {
 <body class="nf">
   <div class="nf-noise" aria-hidden="true"></div>
   <header class="nf-head">
-    <a class="nf-brand" href="/"><img src="/assets/brand/mark-96.png" width="40" height="40" alt=""><span>mote</span><i>/</i><span class="nf-brand-sub">MoteBench</span></a>
-    <nav class="nf-nav" aria-label="主导航"><a href="/">首页</a><a href="/docs/">文档</a><a href="/source/">Source</a></nav>
+    <a class="nf-brand" href="/"><img src="/assets/brand/mark-96.png" width="40" height="40" alt=""><span>Mote</span></a>
+    <nav class="nf-nav" aria-label="主导航"><a href="/">首页</a><a href="/docs/">文档</a><a href="/source/">源码</a></nav>
   </header>
   <main class="nf-main">
     <div class="nf-sun" aria-hidden="true"></div>
@@ -240,7 +229,7 @@ function notFoundPage() {
     <div class="nf-orbit nf-orbit-b" aria-hidden="true"></div>
     <div class="nf-inner">
       <span class="nf-kicker">404 / LOST IN ORBIT</span>
-      <h1 class="nf-code serif">4<span class="nf-orb" aria-hidden="true">✦</span>4</h1>
+      <h1 class="nf-code display-type">4<span class="nf-orb" aria-hidden="true">✦</span>4</h1>
       <h2>这粒微尘，飘出了轨道。</h2>
       <p>你要找的页面不存在，或者已经被合并进另一条分支。别担心，内核还在原地。</p>
       <div class="nf-actions">
@@ -286,7 +275,7 @@ async function main() {
       page: "home",
       css: assets["css:home"],
       js: assets["js:home"],
-      preload: FONTS_HOME,
+      preload: FONTS,
       jsonLd: HOME_JSONLD,
     },
     active: "home",
@@ -299,12 +288,12 @@ async function main() {
     headOpts: {
       title: "Source · 源码导览",
       description:
-        "Mote 源码导览：61,624 行 Go（19,107 行测试）、293 个 Go 文件、10 个核心模块、两座仓库、从源码构建与发布验证。",
+        "Mote 源码导览：运行时、协议、工具和存储的关键入口，以及本地构建与验证步骤。",
       path: "/source/",
       page: "source",
       css: assets["css:source"],
       js: assets["js:source"],
-      preload: FONTS_INNER,
+      preload: FONTS,
     },
     active: "source",
     body: sourceBody({
@@ -326,10 +315,11 @@ go build -o bin/mote-gateway ./cmd/mote-gateway
       codeBench: codeWindow({
         lang: "bash",
         title: "build-mote-bench.sh",
-        meta: "NODE 20+ · MYGO",
-        code: `# 需要 Go 1.27+、Node.js 20+、Git 与 MoteBench 仓库访问权限
-./scripts/package-runtime.sh --os darwin --arch arm64
-(cd webapp && npm install && npm run build)
+        meta: "NODE 22 · MYGO",
+        code: `# 在有访问权限的 MoteBench 源码目录执行，内核源码位于 ../mote
+(cd ../mote && go build -o bin/mote ./cmd/mote)
+npm ci --prefix webapp
+npm run build --prefix webapp
 
 ./scripts/build-macos.sh          # MoteBench.app + DMG
 ./scripts/build-windows-amd64.sh  # MoteBench.exe + NSIS 安装包
@@ -341,15 +331,9 @@ MOTE_BENCH_MOTE=/abs/path/to/mote/bin/mote go run .`,
         lang: "bash",
         title: "verify.sh",
         meta: "CI · LINUX + WINDOWS",
-        code: `# Go 单元测试、竞态与静态检查
-go test ./...
-go vet ./...
-
-# 脚本单测与文档引用校验
-python3 -B -m unittest discover -s scripts
-for doc in README.md docs/*.md docs/plans/*.md; do
-  python3 scripts/verify-refs.py "$doc" || exit 1
-done`,
+        code: `# 在 Mote 源码目录执行
+./scripts/check-fast.sh
+go test -race ./...`,
       }),
     }),
   });
@@ -367,14 +351,14 @@ done`,
 
   const docsHomeHtml = fullPage({
     headOpts: {
-      title: "文档 · 把一粒微尘用到极致",
+      title: "使用文档与开发指南",
       description:
-        "Mote 与 MoteBench 完整文档：快速开始、桌面工作台、终端 TUI、配置与沙箱、HTTP API、Go/Python SDK、多租户网关与架构。",
+        "Mote 与 MoteBench 完整文档：快速开始、桌面工作台、终端 TUI、配置与沙箱、HTTP API、Go/Python/TypeScript SDK、多租户网关与架构。",
       path: "/docs/",
       page: "docs",
       css: assets["css:docs"],
       js: assets["js:docs"],
-      preload: FONTS_INNER,
+      preload: FONTS,
     },
     active: "docs",
     body: docsHomeBody(pages),
@@ -392,7 +376,7 @@ done`,
         page: "docs",
         css: assets["css:docs"],
         js: assets["js:docs"],
-        preload: FONTS_INNER,
+        preload: FONTS,
         type: "article",
       },
       active: "docs",
@@ -443,18 +427,20 @@ ${urls
 - 文档：${SITE.url}/docs/
 - 源码导览：${SITE.url}/source/
 - GitHub：${SITE.github}
-- 最新版本：Mote ${SITE.moteVersion}（${SITE.latestRelease}），MoteBench ${SITE.benchVersion}（${SITE.latestBenchRelease}，私有仓库 Release）
+- 最新版本：Mote ${SITE.moteVersion}（${SITE.sourceTag}），MoteBench ${SITE.benchVersion}（${SITE.latestBenchRelease}，私有仓库 Release）
 
 ## 关键事实
 
 - Mote 是用 Go 1.27 写成的 Agent 运行时，支持 DeepSeek、OpenAI、Anthropic 与 OpenAI 兼容端点。
 - 入口：TUI（mote）、headless CLI（mote -p）、HTTP/SSE/WS（mote serve）、ACP（mote acp）、JSON-RPC（mote rpc）、Go/Python/TypeScript SDK、多租户网关（mote-gateway）。
 - 安全：审批模式 auto / yolo 与只读 plan；deny > ask > allow；macOS Seatbelt 与 Linux bubblewrap + prlimit 沙箱；Windows 无原生 OS 沙箱；文件快照回退；工作树隔离子代理；permissions.allow_private_net 默认开启。
-- 运行环境与技能：Mote 2.2 在 TUI、headless 与 serve 启动后后台准备共享 Python / Node 环境（<data_dir>/runtime），内嵌 pdf / docx / xlsx / pptx 技能；MOTE_TOOLS_DIR 可注入 rg / fd / agent-browser；MOTE_DISABLE_RUNTIME_ENV=1 可关闭自动准备。
+- 运行环境与技能：Mote 在 TUI、headless 与 serve 启动后后台准备共享 Python / Node 环境（<data_dir>/runtime），内嵌 pdf / docx / xlsx / pptx 技能；MOTE_TOOLS_DIR 可注入 rg / fd / agent-browser；MOTE_DISABLE_RUNTIME_ENV=1 可关闭自动准备。
 - 提示与状态栏：系统提示由活动工具元数据生成 <tools> / <tool_rules>，项目指令、技能与运行环境使用独立标签区段；TUI 使用统一底部状态栏并在窄屏渐进降级。
-- MoteBench：以 Mote 为内核的原生桌面工作台（MyGo + React 19 + Go 宿主），运行时不依赖 Node.js；macOS 13+ arm64 DMG 与 Windows x64 NSIS 安装包已随 2.2.0 发布（仓库为私有，需访问权限）。
+- MoteBench：以 Mote 为内核的原生桌面工作台（MyGo + React 19 + Go 宿主），运行时不依赖 Node.js；macOS 13+ arm64 DMG 与 Windows x64 NSIS 安装包已随 ${SITE.benchVersion} 发布（仓库为私有，需访问权限）。
 - Mote 内核与 MoeJS 插件运行时不需要 Node.js；共享运行环境中的 Python 与可选 Node 前缀仅用于文档技能与脚本。
 - 公开仓库 zhimoe/mote 暂未附带 LICENSE 文件。
+
+- 源码标签 v${SITE.moteVersion} 支持 TUI /goal，预编译包 v${SITE.downloadVersion}（${SITE.latestRelease}）。
 
 ## 文档
 

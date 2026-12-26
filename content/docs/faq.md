@@ -1,29 +1,26 @@
 ---
 title: 常见问题
-description: 关于 Mote 与 MoteBench 的关系、平台支持、Mote 2.2 新变化、模型、沙箱、源码许可、MoteBench 获取方式与多租户部署的常见疑问。
+description: 关于 Mote 与 MoteBench 的关系、平台支持、版本选择、模型、沙箱、源码许可、MoteBench 获取方式与多租户部署的常见疑问。
 group: 参考
 en: FAQ
-updated: 2026-12-20
+updated: 2026-12-26
 ---
 
 ## Mote 和 MoteBench 是什么关系？
 
 **Mote** 是用 Go 写成的 Agent 运行时，提供终端 TUI、headless CLI、HTTP/SSE/WS 服务、ACP / JSON-RPC、Go / Python / TypeScript SDK，以及独立的多租户网关。**MoteBench** 是围绕 Mote 构建的原生桌面工作台：MyGo 提供原生窗口，Go 宿主管理文件、Git、PTY、检查点与定时任务，WebView 承载 React 19 界面。
 
-MoteBench 的每个工作区按需启动独立的 `mote serve` 子进程，与 `mote` CLI 共享同一份配置、凭据与会话存储。桌面端不修改内核，审批与沙箱由 Mote 强制执行。MoteBench 的版本号始终与 Mote 内核同步（当前均为 2.2.0）。
+MoteBench 的每个工作区按需启动独立的 `mote serve` 子进程，与 `mote` CLI 共享同一份配置、凭据与会话存储。桌面端不修改内核，审批与沙箱由 Mote 强制执行。应用和内核独立版本化。排查功能差异时，先核对工作台实际加载的内核路径和版本。
 
-## Mote 2.2 有哪些新变化？
+## 下载版与源码标签有什么区别？
 
-- **共享运行环境**：TUI、headless 与 `serve` 启动后在后台准备 `<data_dir>/runtime`，提供预装 PDF / Office / 数据 / 绘图库的 Python 虚拟环境，以及可选 Node 前缀（宿主有 `node` + `npm` 时安装 `docx`、`pptxgenjs`、`xlsx`）；沙箱只读挂载环境目录，仅 `runtime/cache` 可写。
-- **内置文档技能**：`pdf`、`docx`、`xlsx`、`pptx` 技能（含只读解析脚本）随 Mote 内嵌并自动物化发现；用户 / 工作区同名技能可覆盖。
-- **生成式工具指南与结构化提示**：系统提示从活动工具元数据生成 `<tools>` / `<tool_rules>`，项目指令、技能与运行环境使用独立标签区段；`tool_search` 激活按会话保持。
-- **TUI 统一底部状态栏**：一行显示模式、模型、目录与分支、后台 / 子代理徽标、上下文占比与 token 用量，窄屏渐进降级；并新增 `/settings`、输入历史、外部编辑器与 `/transcript` 阅读态。
-- **队列与消息 ID**：`queue_update` 携带 `promoted_id`，`turn_start` 携带 `user_message_id`，便于宿主升级队列项与乐观消息并去重。
-- **默认权限与 SDK**：`permissions.allow_private_net` 默认开启（可显式关闭并保留）；SDK 版本与 Mote 同步为 2.2.0，并提供 TypeScript SDK。
+[GitHub Releases](https://github.com/zhimoe/mote/releases) 提供可直接运行的程序和校验清单。Git 标签只标记一份源码，两者的发布时间可能不同。当前下载版为 v{{downloadVersion}}，源码标签 v{{moteVersion}} 支持 [TUI 长任务](/docs/tui/#用目标和测试驱动长任务)。
+
+在终端执行 `mote --version` 查看实际版本。MoteBench 可以指定另一份内核，因此终端和桌面显示的版本可能不同。
 
 ## MoteBench 现在在哪下载？
 
-MoteBench 当前版本为 **2.2.0**，已通过 GitHub Release 发布 macOS 13+（Apple Silicon）的 `mote-bench-2.2.0-arm64.dmg` 与 Windows x64 的 `mote-bench-setup-2.2.0-amd64.exe`（附带 `SHA256SUMS`）。仓库目前仍为私有，需要 `mote-bench` 仓库访问权限才能下载；也可以按 [快速开始](/docs/quickstart/#进入-motebench) 与 [MoteBench 指南](/docs/desktop/#构建与打包) 从源码构建。macOS 包为 ad-hoc 签名，首次打开可能需要在系统设置中放行。
+MoteBench 当前版本为 **{{benchVersion}}**，已通过 GitHub Release 发布 macOS 13+（Apple Silicon）的 `mote-bench-{{benchVersion}}-arm64.dmg` 与 Windows x64 的 `mote-bench-setup-{{benchVersion}}-amd64.exe`（附带 `SHA256SUMS`）。仓库目前仍为私有，需要 `mote-bench` 仓库访问权限才能下载；也可以按 [快速开始](/docs/quickstart/#进入-motebench) 与 [MoteBench 指南](/docs/desktop/#构建与打包) 从源码构建。macOS 包为 ad-hoc 签名，首次打开可能需要在系统设置中放行。
 
 ## 支持哪些平台？
 
@@ -31,7 +28,7 @@ MoteBench 当前版本为 **2.2.0**，已通过 GitHub Release 发布 macOS 13+�
 | --- | --- |
 | Mote 二进制 | macOS arm64、Linux amd64、Windows amd64 |
 | Mote 源码构建 | 需要 Go 1.27 或更高版本 |
-| MoteBench | macOS 13+（Apple Silicon）、Windows x64；当前版本 2.2.0；构建前端需要 Node.js 20+ |
+| MoteBench | macOS 13+（Apple Silicon）、Windows x64；当前版本 {{benchVersion}}；构建前端需要 Node.js 20+ |
 | Python SDK | Python 3.10+；异步客户端额外需要 `httpx` |
 | TypeScript SDK | Node.js 20+ 或具备 WHATWG `fetch` + Web Streams 的运行时（浏览器 / 边缘运行时） |
 
@@ -49,8 +46,8 @@ MoteBench 当前版本为 **2.2.0**，已通过 GitHub Release 发布 macOS 13+�
 
 Mote 的执行循环直接面向工作区：
 
-- 读写文件、运行命令与测试、使用 Git，所有修改都有会话快照，可按文件或代码块回退。
-- 每次工具调用在执行前经过策略与审批，子进程受 OS 沙箱约束。
+- 读写文件、运行命令与测试、使用 Git，有快照的文件改动可按文件或代码块回退，命令的外部副作用无法通过快照撤销。
+- 每次工具调用在执行前经过策略与审批，可用的系统沙箱取决于平台和配置。
 - 任务可以拆给在隔离工作树里并行工作的子代理，审查摘要后再合并。
 - 同一会话可以从 TUI 继续到 MoteBench、Web Terminal 或 HTTP 客户端。
 
@@ -68,7 +65,7 @@ Mote 明确把原生 Windows 的内核级沙箱列为非目标：Windows 上命�
 
 ## 源码是什么许可？
 
-`zhimoe/mote` 仓库目前公开源码，但尚未附带 `LICENSE` 文件；严格来说，它还不是一个带标准开源许可证的项目。源码可供阅读、学习与评估，使用、修改或再分发前请先与作者联系。MoteBench 仓库目前为私有仓库，2.2.0 起通过该仓库的 GitHub Release 提供安装包。
+`zhimoe/mote` 仓库目前公开源码，但尚未附带 `LICENSE` 文件；严格来说，它还不是一个带标准开源许可证的项目。源码可供阅读、学习与评估，使用、修改或再分发前请先与作者联系。MoteBench 仓库目前为私有仓库，{{benchVersion}} 起通过该仓库的 GitHub Release 提供安装包。
 
 ## 如何反馈问题或参与贡献？
 

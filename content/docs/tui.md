@@ -3,7 +3,7 @@ title: 终端 TUI
 description: 在终端里完成对话、审批、计划、审查、回退与后台子代理协作；底部状态栏、slash 命令、权限模式、OSC 7501 与快捷操作速查。
 group: 使用 Mote
 en: TERMINAL TUI
-updated: 2026-12-20
+updated: 2026-12-26
 ---
 
 `mote` 打开交互式 TUI。命令只在单行输入以 `/` 开头时触发；`@path` 和图片附件会随下一次普通 prompt 发送。TUI 与 MoteBench、Web Terminal、HTTP API 共享同一个引擎与会话存储。启动时会在后台准备共享 Python / Node 运行环境并发现内置 `pdf` / `docx` / `xlsx` / `pptx` 技能（见[配置、信任与沙箱](/docs/configuration/#共享运行环境与内置技能)）。
@@ -18,6 +18,23 @@ mote tui --session ID "继续检查"   # 在恢复的会话中发送首条消息
 ```
 
 已有子命令优先解析，因此 `mote -p "…"` 保持单次执行并退出，不会进入 TUI。当前目录就是工作区，也可用 `--workspace` 指定根目录。
+
+## 用目标和测试驱动长任务
+
+> [!NOTE]
+> `/goal` 需要支持此命令的内核。可从 [v{{moteVersion}} 源码](https://github.com/zhimoe/mote/tree/v{{moteVersion}}) 构建。先在 TUI 输入 `/help`，确认命令可用。
+
+例如，在一个 Go 仓库里，先确认测试能复现问题，再把验收命令和改动范围一起交给 Mote。在 TUI 中输入下面这一行。
+
+```text
+/goal --verify "go test ./..." --cycles 5 修复空输入引发的崩溃，补回归测试，保持现有接口不变
+```
+
+Mote 会在多个回合间保留目标和验收结果。测试失败时，下一轮可以根据失败信息继续修复。`--cycles 5` 限制最多执行五轮，可用 `--budget` 设定美元预算。验证命令会实际执行，请先检查命令和工作目录。
+
+- `/goal status` 查看当前进度和最近一次验证结果。
+- `/goal stop` 停止目标。达到上限时也可能仍有未完成的工作。
+- `/changes` 核对最终文件差异，检查测试是否覆盖了最初的问题。
 
 ## 帮助、上下文与项目初始化
 
@@ -176,4 +193,4 @@ TUI 支持 Program Status Protocol（OSC 7501，由 Rex 提出），向兼容终
 - 想让多个任务并行：看 [子代理与工作树](/docs/agents/)。
 - 想把它写进脚本：看 [命令行与脚本](/docs/cli/)。
 - 想接入 MCP 或写插件：看 [扩展指南](/docs/extensions/)。
-- 完整命令细节以仓库中的 [TUI 命令文档](https://github.com/zhimoe/mote/blob/main/docs/tui-commands.md) 为准。
+- 命令列表以当前版本的 `/help` 为准，界面行为见 [终端交互规范](https://github.com/zhimoe/mote/blob/main/docs/tui-activity-spec.md)。

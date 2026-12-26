@@ -70,17 +70,17 @@
   align-items: end;
 }
 .docs-home-title {
-  font-family: "Noto Serif SC", "Songti SC", serif;
-  font-weight: 900;
+  font-family: var(--font-sans);
+  font-weight: 700;
   font-size: clamp(2.8rem, 5.8vw, 5.3rem);
   line-height: 1.1;
   letter-spacing: -0.03em;
   margin: 22px 0 24px;
   color: var(--ink);
 }
-.docs-home-title em.serif {
+.docs-home-title em.display-type {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 700;
   color: var(--red);
   font-size: 1.08em;
 }
@@ -192,8 +192,8 @@
   color: var(--faint);
 }
 .docs-entry h2 {
-  font-family: "Noto Serif SC", serif;
-  font-weight: 900;
+  font-family: var(--font-sans);
+  font-weight: 700;
   font-size: clamp(1.35rem, 1.8vw, 1.62rem);
   line-height: 1.35;
   letter-spacing: -0.015em;
@@ -234,8 +234,8 @@
   top: calc(var(--nav-h) + 28px);
 }
 .docs-dir-intro h2 {
-  font-family: "Noto Serif SC", serif;
-  font-weight: 900;
+  font-family: var(--font-sans);
+  font-weight: 700;
   font-size: clamp(1.7rem, 2.4vw, 2.15rem);
   letter-spacing: -0.02em;
   margin: 14px 0 10px;
@@ -265,8 +265,8 @@
   color: var(--red);
 }
 .docs-dir-head h3 {
-  font-family: "Noto Serif SC", serif;
-  font-weight: 900;
+  font-family: var(--font-sans);
+  font-weight: 700;
   font-size: 1.18rem;
   margin-top: 6px;
   letter-spacing: -0.01em;
@@ -330,8 +330,8 @@
   color: var(--red);
 }
 .dhf-card h3 {
-  font-family: "Noto Serif SC", serif;
-  font-weight: 900;
+  font-family: var(--font-sans);
+  font-weight: 700;
   font-size: 1.5rem;
   margin: 12px 0 8px;
 }
@@ -363,8 +363,8 @@
   color: var(--red);
 }
 .docs-title-copy h1 {
-  font-family: "Noto Serif SC", "Songti SC", serif;
-  font-weight: 900;
+  font-family: var(--font-sans);
+  font-weight: 700;
   font-size: clamp(2.1rem, 4.2vw, 3.5rem);
   line-height: 1.14;
   letter-spacing: -0.028em;
@@ -635,12 +635,12 @@
   font-weight: 600;
 }
 .doc-content em {
-  font-style: italic;
+  font-style: normal;
 }
 .doc-content h2 {
   position: relative;
-  font-family: "Noto Serif SC", "Songti SC", serif;
-  font-weight: 900;
+  font-family: var(--font-sans);
+  font-weight: 700;
   font-size: clamp(1.48rem, 2.1vw, 1.85rem);
   line-height: 1.38;
   letter-spacing: -0.018em;
@@ -931,8 +931,8 @@
   color: var(--muted);
 }
 .pager-card strong {
-  font-family: "Noto Serif SC", serif;
-  font-weight: 900;
+  font-family: var(--font-sans);
+  font-weight: 700;
   font-size: 1.05rem;
   letter-spacing: -0.01em;
 }
@@ -1153,8 +1153,8 @@
   gap: 12px;
 }
 .sr-title {
-  font-family: "Noto Serif SC", serif;
-  font-weight: 900;
+  font-family: var(--font-sans);
+  font-weight: 700;
   font-size: 14px;
   color: var(--ink);
   line-height: 1.5;

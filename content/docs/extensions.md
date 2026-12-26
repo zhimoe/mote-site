@@ -3,7 +3,7 @@ title: 扩展：Skills · MCP · 插件
 description: 用 SKILL.md 与内置文档技能按需加载工作流，用 MCP 连接外部工具与 OAuth 2.1，用 MoeJS 编写 JS/TS 插件，再用 Codemode 把多次工具调用收进一次沙箱脚本。
 group: 使用 Mote
 en: EXTENSIONS
-updated: 2026-12-20
+updated: 2026-12-26
 ---
 
 Mote 提供四层扩展能力：**Skills** 是按需加载的说明书并内置 `pdf` / `docx` / `xlsx` / `pptx` 文档技能，**MCP** 连接外部进程与远程服务，**JS/TS 插件**直接扩展工具、钩子与斜杠命令，**Codemode** 让模型在沙箱里编排前两者。所有扩展都遵守同一套权限、审批与审计。
@@ -174,4 +174,4 @@ go run ./examples/codemode
 
 - [配置、信任与沙箱](/docs/configuration/)：工作区信任、出口域名与权限规则
 - [架构与安全](/docs/architecture/)：扩展如何接入运行时与执行循环
-- 仓库原文：[插件开发指南](https://github.com/zhimoe/mote/blob/main/docs/plugins.md) · [Codemode 教程](https://github.com/zhimoe/mote/blob/main/docs/codemode.md)
+- 相关源码与文档：[插件示例](https://github.com/zhimoe/mote/tree/main/examples/plugins) · [Codemode 示例](https://github.com/zhimoe/mote/tree/main/examples/codemode)

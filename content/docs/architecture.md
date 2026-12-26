@@ -3,7 +3,7 @@ title: 架构与安全
 description: Mote 的双模架构、模块职责、一轮请求的执行过程、当前能力、安全边界与验证范围。
 group: 接入与部署
 en: ARCHITECTURE & SECURITY
-updated: 2026-12-20
+updated: 2026-12-26
 ---
 
 Mote 面向两个工作场景：Coding 用户要能读仓库、局部修改、运行验证、查看差异并回退；Cloud Web 用户要能上传业务材料、调研、分析、生成可验证的文档，并在断线后取回结果。两者共享执行循环、模型、审批、追踪与会话。
@@ -70,7 +70,7 @@ Mote 面向两个工作场景：Coding 用户要能读仓库、局部修改、�
 - [网关回归](https://github.com/zhimoe/mote/blob/main/platform/gateway/gateway_test.go) 用假 worker 覆盖跨租户 / 跨账号拒绝、RBAC、配额、SSE / 审批与签名对象流程；[运行器测试](https://github.com/zhimoe/mote/blob/main/platform/gateway/runner_test.go) 验证容器隔离参数与快照命令。
 - 真实容器的端到端、出口网络策略、对象存储后端与压力测试仍待验收。
 
-CI 在 Linux 与 Windows 上执行格式检查、`golangci-lint`、`go test ./...`、竞态测试、`go vet ./...` 与 Windows 冒烟脚本。历史验收见 [工程记录](https://github.com/zhimoe/mote/blob/main/docs/engineering-history.md)，开放问题见 [开发路线图](https://github.com/zhimoe/mote/blob/main/docs/runtime-roadmap.md)。
+CI 在 Linux 与 Windows 上执行格式检查、`golangci-lint`、`go test ./...`、竞态测试、`go vet ./...` 与 Windows 冒烟脚本。维护记录见 [历史踩坑](https://github.com/zhimoe/mote/blob/main/docs/pitfalls.md)，模块边界见 [架构说明](https://github.com/zhimoe/mote/blob/main/docs/architecture.md)。
 
 ## 设计取向
 
@@ -84,4 +84,4 @@ CI 在 Linux 与 Windows 上执行格式检查、`golangci-lint`、`go test ./..
 - [Source 导览](/source/)：按模块阅读真实代码
 - [配置、信任与沙箱](/docs/configuration/)：把边界调成适合你的形状
 - [多租户网关](/docs/gateway/)：多租户部署形态
-- 仓库原文：[docs/architecture.md](https://github.com/zhimoe/mote/blob/main/docs/architecture.md)
+- 相关源码与文档：[docs/architecture.md](https://github.com/zhimoe/mote/blob/main/docs/architecture.md)

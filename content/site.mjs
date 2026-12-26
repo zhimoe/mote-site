@@ -1,26 +1,32 @@
 // Shared site metadata. Imported by build scripts and templates.
 
+// A Git tag can precede the downloadable release. Track the two separately.
+const moteVersion = "2.4.0";
+const downloadVersion = "2.2.0";
+const benchVersion = "2.2.0";
 export const SITE = {
   name: "Mote",
-  title: "Mote · 一粒微尘，一整个工作台",
+  title: "Mote · 从终端到工作台",
   domain: "mote.zhi.moe",
   url: "https://mote.zhi.moe",
   description:
-    "Mote 是用 Go 写成的 Agent 运行时，MoteBench 是长在它上面的原生桌面工作台。同一颗内核：终端、桌面、编辑器、服务端与 SDK 共享工具、审批、沙箱、会话与回退。",
-  moteVersion: "2.2.0",
-  benchVersion: "2.2.0",
+    "Mote 是用 Go 编写的 Agent 运行时。通过终端、MoteBench 桌面工作台、编辑器和 SDK 使用同一套工具、审批与会话机制。",
+  moteVersion,
+  downloadVersion,
+  sourceTag: `https://github.com/zhimoe/mote/tree/v${moteVersion}`,
+  benchVersion,
   goVersion: "1.27",
   github: "https://github.com/zhimoe/mote",
   releases: "https://github.com/zhimoe/mote/releases",
-  latestRelease: "https://github.com/zhimoe/mote/releases/tag/v2.2.0",
+  latestRelease: `https://github.com/zhimoe/mote/releases/tag/v${downloadVersion}`,
   benchReleases: "https://github.com/zhimoe/mote-bench/releases",
-  latestBenchRelease: "https://github.com/zhimoe/mote-bench/releases/tag/v2.2.0",
+  latestBenchRelease: `https://github.com/zhimoe/mote-bench/releases/tag/v${benchVersion}`,
 };
 
 export const NAV = [
   { id: "home", href: "/", label: "首页", index: "01" },
   { id: "docs", href: "/docs/", label: "文档", index: "02" },
-  { id: "source", href: "/source/", label: "Source", index: "03" },
+  { id: "source", href: "/source/", label: "源码", index: "03" },
 ];
 
 export const DOC_GROUPS = [

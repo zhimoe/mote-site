@@ -74,17 +74,17 @@
   align-items: center;
 }
 .source-hero-copy h1 {
-  font-family: "Noto Serif SC", "Songti SC", serif;
-  font-weight: 900;
+  font-family: var(--font-sans);
+  font-weight: 700;
   font-size: clamp(2.8rem, 5.4vw, 5.1rem);
   line-height: 1.1;
   letter-spacing: -0.03em;
   margin: 22px 0 24px;
   color: var(--ink);
 }
-.source-hero-copy h1 em.serif {
+.source-hero-copy h1 em.display-type {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 700;
   color: var(--red);
   font-size: 1.08em;
 }
@@ -207,7 +207,7 @@
 .src-stat-grid strong {
   display: block;
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 700;
   font-size: clamp(1.6rem, 2.5vw, 2.15rem);
   line-height: 0.95;
   color: var(--ink);
@@ -266,8 +266,8 @@
   letter-spacing: 0.05em;
   color: var(--faint);
 }
-.src-live.is-live {
-  color: var(--green);
+.src-live:hover {
+  color: var(--red);
 }
 
 .source-section {
@@ -328,15 +328,15 @@
 }
 .rc-body h3 {
   font-family: var(--font-display);
-  font-weight: 400;
-  font-style: italic;
+  font-weight: 700;
+  font-style: normal;
   font-size: clamp(2.8rem, 4.4vw, 4rem);
   line-height: 0.95;
   letter-spacing: -0.03em;
   color: var(--ink);
 }
 .rc-sub {
-  font-family: "Noto Serif SC", serif;
+  font-family: var(--font-sans);
   font-weight: 700;
   font-size: 1.02rem;
   color: var(--red);
@@ -461,6 +461,7 @@
   color: var(--faint);
 }
 .repo-node {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -496,12 +497,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.rn-lines {
+.rn-index {
   flex: none;
   font-size: 10px;
   color: var(--faint);
 }
-.repo-node.is-active .rn-lines {
+.repo-node.is-active .rn-index {
   color: #ff8e84;
 }
 .repo-tree-foot {
@@ -550,8 +551,8 @@
   color: var(--muted);
 }
 .rd-title {
-  font-family: "Noto Serif SC", serif;
-  font-weight: 900;
+  font-family: var(--font-sans);
+  font-weight: 700;
   font-size: clamp(1.9rem, 2.8vw, 2.5rem);
   line-height: 1.2;
   letter-spacing: -0.02em;
@@ -595,24 +596,6 @@
   margin-top: auto;
   padding-top: 26px;
 }
-.rd-stat {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-.rd-stat strong {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 2.6rem;
-  line-height: 0.9;
-  color: var(--red);
-  letter-spacing: -0.02em;
-}
-.rd-stat span {
-  font-size: 9.5px;
-  color: var(--muted);
-  letter-spacing: 0.05em;
-}
 
 /* Build */
 .build-grid {
@@ -642,7 +625,7 @@
 }
 .build-step strong {
   display: block;
-  font-family: "Noto Serif SC", serif;
+  font-family: var(--font-sans);
   font-weight: 700;
   font-size: 1.08rem;
   margin-bottom: 5px;
@@ -739,8 +722,8 @@
   border-radius: 26px;
 }
 .verify-copy h3 {
-  font-family: "Noto Serif SC", serif;
-  font-weight: 900;
+  font-family: var(--font-sans);
+  font-weight: 700;
   font-size: clamp(1.6rem, 2.6vw, 2.2rem);
   letter-spacing: -0.02em;
   margin: 14px 0 12px;
@@ -799,9 +782,9 @@
   letter-spacing: -0.03em;
   margin: 14px 0;
 }
-.release-copy h2 .serif {
+.release-copy h2 .display-type {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 700;
   font-size: 1.18em;
   color: var(--red);
   letter-spacing: -0.02em;
@@ -883,15 +866,15 @@
   animation: spinSlow 18s linear infinite;
 }
 .source-cta h2 {
-  font-family: "Noto Serif SC", serif;
-  font-weight: 900;
+  font-family: var(--font-sans);
+  font-weight: 700;
   font-size: clamp(2.05rem, 4.4vw, 3.8rem);
   line-height: 1.2;
   letter-spacing: -0.025em;
 }
-.source-cta h2 em.serif {
+.source-cta h2 em.display-type {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 700;
   color: var(--red);
   font-size: 1.06em;
 }
@@ -934,7 +917,7 @@
     transform: rotate(0.6deg);
   }
   .repo-explorer {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .repo-tree {
     display: grid;
@@ -1008,10 +991,16 @@
     padding-right: 18px;
   }
   .repo-tree {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .repo-tree-head {
     display: flex;
+  }
+  .rn-path,
+  .rd-path,
+  .rd-chips span {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .rn-branch {
     display: none;

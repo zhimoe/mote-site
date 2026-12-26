@@ -3,7 +3,7 @@ title: 多租户网关
 description: 当多个互不信任的用户共用一个入口时，用独立的 mote-gateway 管理身份、RBAC、会话归属、配额、对象存储与 Docker worker。
 group: 接入与部署
 en: MULTI-TENANT GATEWAY
-updated: 2026-12-20
+updated: 2026-12-26
 ---
 
 `mote serve` 的部署边界是**一个实例、一个受信任工作区**。需要把互不信任的租户放到同一入口时，不要在 `mote serve` 前面简单加反向代理，而是部署独立控制面 `mote-gateway`。它不把多租户逻辑塞进内核：网关维护用户、租户、角色、工作区与会话归属、配额和对象存储，只把已授权的请求转发给每个工作区独立的 `mote serve` worker。
@@ -106,4 +106,4 @@ MOTE_GATEWAY_SIGNING_KEY='replace-with-32+-random-bytes' \
 - [Web Terminal 与 HTTP API](/docs/web-api/)：worker 侧接口契约
 - [配置、信任与沙箱](/docs/configuration/)：部署边界与运行参数
 - [架构与安全](/docs/architecture/)：能力清单与验证范围
-- 仓库原文：[docs/gateway.md](https://github.com/zhimoe/mote/blob/main/docs/gateway.md)
+- 相关源码与文档：[网关接口](https://github.com/zhimoe/mote/blob/main/docs/web-api.md)

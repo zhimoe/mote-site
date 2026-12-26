@@ -3,7 +3,7 @@ title: 子代理与工作树
 description: 同步与后台子代理、独立工作树的创建、审查、摘要校验与合并，以及父会话工具、预算和并发限制。
 group: 使用 Mote
 en: SUBAGENTS & WORKTREES
-updated: 2026-12-20
+updated: 2026-12-26
 ---
 
 当一个任务可以拆开做，Mote 让子代理在隔离的工作树里并行推进；父会话保持干净，只接收经过审查的改动。
@@ -77,4 +77,4 @@ updated: 2026-12-20
 
 - [配置、信任与沙箱](/docs/configuration/#运行参数速查)：并发、预算、沙箱与工作区信任
 - [终端 TUI](/docs/tui/)：`/agents` 与后台任务管理
-- 仓库原文：[docs/agents.md](https://github.com/zhimoe/mote/blob/main/docs/agents.md)
+- 相关源码与文档：[子代理实现](https://github.com/zhimoe/mote/blob/main/internal/core/runtime/agents.go)

@@ -62,7 +62,7 @@ export function docsHomeBody(pages) {
     {
       num: "01",
       en: "MOTEBENCH",
-      title: "我想用桌面工作台",
+      title: "桌面工作台",
       desc: "多标签会话、Git 与编辑器、PTY 终端、自动化与托盘常驻。先读 MoteBench 指南，或直接看快捷键。",
       href: "/docs/desktop/",
       cta: "打开 MoteBench 指南",
@@ -70,15 +70,15 @@ export function docsHomeBody(pages) {
     {
       num: "02",
       en: "MOTE IN TERMINAL",
-      title: "我想在终端里开工",
-      desc: "从登录模型、跑通第一次对话，到 /plan、/rewind、子代理工作树与 OSC 7501 状态协议。",
+      title: "终端与脚本",
+      desc: "从登录模型、跑通第一次对话，到 /goal 验收、回退与子代理协作。",
       href: "/docs/quickstart/",
       cta: "从快速开始出发",
     },
     {
       num: "03",
       en: "BUILD WITH MOTE",
-      title: "我想接入自己的产品",
+      title: "应用集成",
       desc: "HTTP + SSE/WS 服务、Go / Python / TypeScript SDK、ACP/RPC、多租户网关与独立插件运行时。",
       href: "/docs/sdk/",
       cta: "查看 SDK 与 API",
@@ -110,8 +110,8 @@ export function docsHomeBody(pages) {
       <div class="docs-home-hero-grid">
         <div>
           <span class="kicker">DOCS / 文档 <em>READ, BUILD, SHIP</em></span>
-          <h1 class="docs-home-title">把一粒微尘，<br>用到<em class="serif">极致。</em></h1>
-          <p class="docs-home-lede">这里是一本写给开发者的完整手册：从桌面工作台到终端 TUI，从配置与沙箱到 HTTP API、SDK 和多租户网关。每一页都对应真实可运行的行为。</p>
+          <h1 class="docs-home-title">Mote <em class="display-type">文档</em></h1>
+          <p class="docs-home-lede">从第一次对话到部署服务，按场景查找操作步骤、配置和代码示例。</p>
         </div>
         <div class="docs-home-search">
           <button class="docs-big-search" type="button" data-search-open>
@@ -153,13 +153,13 @@ export function docsHomeBody(pages) {
         <div class="dhf-card">
           <span class="mono">[ SOURCE ]</span>
           <h3>想看实现？</h3>
-          <p>Mote 的源码在 GitHub 公开。去 Source 页面看仓库结构、构建方式与工程数据。</p>
+          <p>Mote 的源码在 GitHub 公开。去 Source 页面看模块入口、构建命令与发布版本。</p>
           <a class="link-arrow" href="/source/">打开 Source 导览 <span aria-hidden="true">→</span></a>
         </div>
         <div class="dhf-card dhf-card--red">
           <span class="mono">[ RELEASE ]</span>
           <h3>Mote ${SITE.moteVersion} · MoteBench ${SITE.benchVersion}</h3>
-          <p>Mote 的 macOS arm64、Linux amd64 与 Windows amd64 二进制与校验和已发布；MoteBench 2.2.0 同步发布 macOS DMG 与 Windows NSIS 安装包（私有仓库 Release）。</p>
+          <p>按<a href="/docs/quickstart/#从源码构建">快速开始</a>构建 Mote v${SITE.moteVersion}。预编译包为 v${SITE.downloadVersion}。MoteBench 安装包需要私有仓库访问权限。</p>
           <a class="link-arrow" href="${SITE.latestRelease}" target="_blank" rel="noreferrer">前往 GitHub Releases <span aria-hidden="true">↗</span></a>
         </div>
       </div>

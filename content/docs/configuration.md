@@ -3,7 +3,7 @@ title: 配置、信任与沙箱
 description: 配置文件与登录凭据、工作区信任、工具权限与规则优先级、OS 沙箱与出口策略、共享运行环境、内置技能、环境变量与运行参数。
 group: 接入与部署
 en: CONFIGURATION & SANDBOX
-updated: 2026-12-20
+updated: 2026-12-26
 ---
 
 Mote 的默认值偏向安全：工作区内容在核心 CLI 中需要显式信任，子进程默认进入 `workspace-write` 沙箱，敏感操作始终需要审批，浏览器与私有网络访问权限默认开启。这一页说明如何按需调整，以及哪些边界不应该被跨过。
@@ -61,7 +61,7 @@ Mote 的默认值偏向安全：工作区内容在核心 CLI 中需要显式信�
 
 审批模式只有 `auto` 与 `yolo`，默认 `auto`；规则优先级为 **deny › ask › allow**。`plan` 是由 `/plan`、`/review` 进入的只读边界。
 
-- **`auto`**：自动放行读、工作区内写、系统临时目录新建文件与普通 Shell 命令（含 `&&`、管道、`cd`、`sed`、解释器脚本）；写入工作区外已有路径、破坏性命令（如 `git reset --hard`、`git clean -fd`、`git push --force`、`git checkout -- .`）、敏感文件（凭据、`.env`、`.git` 元数据、agent 配置）与凭据访问命令，以及显式 ask 规则需要审批。
+- **`auto`**：自动放行读、工作区内写、系统临时目录新建文件与普通 Shell 命令（含 `&&`、管道、`cd`、`sed`、解释器脚本）；写入工作区外已有路径、破坏性命令（如 `git reset --hard`、`git clean -fd`、`git push --force`、`git checkout -- .`）、敏感文件（凭据、`.env`、agent 配置）与凭据访问命令，以及显式 ask 规则需要审批。
 - **`yolo`**：跳过常规文件和命令审批；显式 deny/ask、protected path、危险命令黑名单、敏感文件与凭据访问、`browser eval/download` 仍拦截或要求确认；消费不可信输出后的执行 / 外部调用重新要求审批。
 - **`plan`**：只读，写与执行直接拒绝；`/plan off` 或 `/plan approve` 恢复到进入前的模式。
 
@@ -73,7 +73,8 @@ Mote 的默认值偏向安全：工作区内容在核心 CLI 中需要显式信�
 | `tool(pattern)`（命令） | 完整命令的 glob（`*`、`**`、`?`）；`shell(...)` 与 `run_command(...)` 同样作用于 `write_stdin` 输入 |
 | `tool(pattern)`（文件） | 绝对路径或工作区相对路径的 glob |
 
-- 敏感操作（写 `.env` / 凭据 / `.git`、访问凭据的命令）在包括 `yolo` 的所有模式下都需要审批，且不会被会话内持续授权绕过。
+- 直接写入 `.git` 元数据会被拒绝，不能通过审批放行。
+- 敏感操作（写 `.env` / 凭据、访问凭据的命令）在包括 `yolo` 的所有模式下都需要审批，且不会被会话内持续授权绕过。
 - 会话中的持续授权只匹配相同工具与参数。
 - `git_commit` 默认提交已有暂存区；传入 `paths` 时仅暂存并提交指定路径。
 
@@ -185,4 +186,4 @@ MOTE_REQUIRE_NATIVE=1 go test -count=1 -v ./internal/sandbox
 | `files.max_upload_bytes` / `max_session_artifacts` | 8 MiB / 32 | 上传、发布与产物限额（单文件配置上限 1 GiB） |
 | `prices_per_million` | 见内置估算 | 覆盖 input、output、cache_read、cache_write 四项美元单价；未知模型按 15 / 75 / 15 / 18.75 估算 |
 
-DeepSeek 内置 profile 默认 `max_tokens=65536`（其他内置 profile 默认 `32768`），避免高推理强度下输出预算被推理内容耗尽。子代理的合并、预算与恢复语义见 [子代理与工作树](/docs/agents/)；完整条目以仓库 [docs/configuration.md](https://github.com/zhimoe/mote/blob/main/docs/configuration.md) 为准。
+DeepSeek 内置 profile 默认 `max_tokens=65536`（其他内置 profile 默认 `32768`），避免高推理强度下输出预算被推理内容耗尽。子代理的合并、预算与恢复语义见 [子代理与工作树](/docs/agents/)；完整条目以仓库 [配置示例](https://github.com/zhimoe/mote/blob/main/config.example.json) 为准。

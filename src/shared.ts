@@ -44,10 +44,11 @@ function initHeader() {
 
 function initReveal() {
   const items = $$("[data-reveal]");
-  if (!items.length) return;
+  if (!items.length || prefersReducedMotion() || !("IntersectionObserver" in window)) return;
+  document.documentElement.classList.add("js");
 
   // Stagger siblings inside the same parent.
-  const groups = new Map<Element, Element[]>();
+  const groups = new Map<Element, HTMLElement[]>();
   items.forEach((el) => {
     const p = el.parentElement;
     if (!p) return;
@@ -59,11 +60,6 @@ function initReveal() {
       if (i > 0) el.style.setProperty("--reveal-delay", `${Math.min(i, 5) * 70}ms`);
     });
   });
-
-  if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
-    items.forEach((el) => el.classList.add("in-view"));
-    return;
-  }
 
   const io = new IntersectionObserver(
     (entries) => {

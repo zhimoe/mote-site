@@ -3,7 +3,6 @@ import { initShared, escapeHtml as esc, prefersReducedMotion } from "./shared";
 initShared();
 initRepoExplorer();
 initBuildSwitch();
-initGhLive();
 
 /* ---------------------------- Repo explorer ------------------------------ */
 
@@ -12,16 +11,13 @@ interface RepoModule {
   path: string;
   short: string;
   tag: string;
-  lines: string;
-  files: string;
   title: string;
   desc: string;
   entries: string[];
   href: string;
 }
 
-function detailHtml(m: RepoModule, idx: number): string {
-  const total = "10";
+function detailHtml(m: RepoModule, idx: number, total: number): string {
   return `
   <div class="rd-top mono">
     <span class="rd-index">[ ${String(idx + 1).padStart(2, "0")} / ${total} ]</span>
@@ -35,7 +31,7 @@ function detailHtml(m: RepoModule, idx: number): string {
     <div class="rd-chips mono">${m.entries.map((e) => `<span>${esc(e)}</span>`).join("")}</div>
   </div>
   <div class="rd-foot">
-    <div class="rd-stat"><strong class="serif">${esc(m.lines)}</strong><span class="mono">${esc(m.files)}</span></div>
+
     <a class="link-arrow" href="${esc(m.href)}" target="_blank" rel="noreferrer">在 GitHub 查看 <span aria-hidden="true">↗</span></a>
   </div>`;
 }
@@ -67,7 +63,8 @@ function initRepoExplorer() {
     detail.classList.add("is-swapping");
     window.setTimeout(
       () => {
-        detail.innerHTML = detailHtml(found.m, found.i);
+        if (current !== id) return;
+        detail.innerHTML = detailHtml(found.m, found.i, modules.length);
         detail.classList.remove("is-swapping");
       },
       reduced ? 0 : 160,
@@ -91,39 +88,9 @@ function initBuildSwitch() {
       tabs.forEach((t) => {
         const on = t === tab;
         t.classList.toggle("is-active", on);
-        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.setAttribute("aria-pressed", on ? "true" : "false");
       });
       panes.forEach((p) => p.classList.toggle("is-active", p.dataset.buildPane === id));
     });
   });
-}
-
-/* ------------------------------- GitHub live ------------------------------ */
-
-async function initGhLive() {
-  const el = document.querySelector<HTMLElement>("[data-gh-live]");
-  if (!el) return;
-  const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), 4500);
-  try {
-    const res = await fetch("https://api.github.com/repos/zhimoe/mote", {
-      headers: { Accept: "application/vnd.github+json" },
-      signal: controller.signal,
-    });
-    if (!res.ok) throw new Error(String(res.status));
-    const data = await res.json();
-    const stars = Number(data.stargazers_count || 0);
-    const forks = Number(data.forks_count || 0);
-    const pushed = data.pushed_at ? String(data.pushed_at).slice(0, 10) : "";
-    const parts = ["GITHUB LIVE"];
-    if (stars > 0) parts.push(`★ ${stars}`);
-    if (forks > 0) parts.push(`FORK ${forks}`);
-    if (pushed) parts.push(`PUSHED ${pushed}`);
-    el.textContent = parts.join(" · ");
-    el.classList.add("is-live");
-  } catch {
-    el.textContent = "GITHUB · SOURCE OF TRUTH";
-  } finally {
-    window.clearTimeout(timer);
-  }
 }

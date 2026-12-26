@@ -48,7 +48,7 @@ export function head({
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light only">
-  <meta name="theme-color" content="#f3efe6">
+  <meta name="theme-color" content="#fafaf8">
   <title>${esc(fullTitle)}</title>
   <meta name="description" content="${esc(description)}">
   <link rel="canonical" href="${esc(canonical)}">
@@ -72,7 +72,6 @@ export function head({
   <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site overview">
   ${fontPreloads}
   <link rel="stylesheet" href="${css}">
-  <script>document.documentElement.classList.add('js');</script>
   ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ""}
   ${extraScripts}
   <script type="module" src="${js}"></script>
@@ -84,7 +83,7 @@ export function header(active = "home") {
     (n) =>
       `<a class="nav-link${n.id === active ? " is-active" : ""}" href="${n.href}"${
         n.id === active ? ' aria-current="page"' : ""
-      }><sup>${n.index}</sup><span>${n.label}</span></a>`,
+      }><span>${n.label}</span></a>`,
   ).join("\n        ");
   const mobileLinks = NAV.map(
     (n) =>
@@ -99,9 +98,7 @@ export function header(active = "home") {
   <div class="header-inner">
     <a class="brand" href="/" aria-label="Mote 首页">
       <img class="brand-mark" src="/assets/brand/mark-96.png" width="36" height="36" alt="">
-      <span class="brand-name">mote</span>
-      <span class="brand-slash" aria-hidden="true">/</span>
-      <span class="brand-sub">MoteBench</span>
+      <span class="brand-name">Mote</span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开菜单">
       <span class="nav-toggle-label">菜单</span>
@@ -109,6 +106,7 @@ export function header(active = "home") {
     </button>
     <nav class="site-menu" aria-label="主导航">
         ${links}
+        <a class="nav-git" href="${SITE.github}" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
   </div>
 </header>
@@ -135,12 +133,12 @@ export function footer() {
       <div class="footer-brand">
         <a class="brand" href="/" aria-label="Mote 首页">
           <img class="brand-mark" src="/assets/brand/mark-96.png" width="38" height="38" alt="">
-          <span class="brand-name">mote</span>
+          <span class="brand-name">Mote</span>
           <span class="brand-slash" aria-hidden="true">/</span>
           <span class="brand-sub">MoteBench</span>
         </a>
-        <p class="footer-tagline">一粒微尘，一整个工作台。<br>同一颗内核，落在终端、桌面与你的产品里。</p>
-        <span class="footer-light mono"><i aria-hidden="true"></i>ONLY LIGHT · 本站没有深色模式</span>
+        <p class="footer-tagline">从终端到工作台。<br>用同一套内核搭建自己的 Agent 应用。</p>
+        <span class="footer-light mono"><i aria-hidden="true"></i>MOTE · GO AGENT RUNTIME</span>
       </div>
       <div class="footer-cols">
         <div class="footer-col">
@@ -160,7 +158,7 @@ export function footer() {
         <div class="footer-col">
           <h3 class="mono">源码 / SOURCE</h3>
           <a href="${SITE.github}" target="_blank" rel="noreferrer">GitHub · zhimoe/mote <span aria-hidden="true">↗</span></a>
-          <a href="${SITE.releases}" target="_blank" rel="noreferrer">Releases · v${SITE.moteVersion} <span aria-hidden="true">↗</span></a>
+          <a href="${SITE.sourceTag}" target="_blank" rel="noreferrer">Mote · v${SITE.moteVersion} <span aria-hidden="true">↗</span></a>
           <a href="/source/">源码导览</a>
           <a href="/docs/faq/">常见问题</a>
         </div>
@@ -175,7 +173,7 @@ export function footer() {
 </footer>`;
 }
 
-export function windowBar(title = "MoteBench — aurora", meta = "macOS · 2.2") {
+export function windowBar(title = "MoteBench — aurora", meta = "macOS") {
   return `<div class="window-bar">
   <span class="window-lights" aria-hidden="true"><i></i><i></i><i></i></span>
   <span class="window-title">${esc(title)}</span>

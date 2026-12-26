@@ -1,71 +1,27 @@
 # mote.zhi.moe
 
-Official website for **Mote** (Go agent runtime) and **MoteBench** (native desktop workbench) — light only, by design.
+[Mote 官网](https://mote.zhi.moe/)包含交互首页、Mote 与 MoteBench 使用文档、源码导览。站点用 Node.js 生成静态页面，客户端使用 TypeScript 和 Canvas，不需要后端。
 
-Live at [mote.zhi.moe](https://mote.zhi.moe/).
+## 本地预览
 
-## What's here
-
-- **首页** (`/`) — interactive hero (Canvas mote field + real MoteBench screenshots), kernel orbit map, MoteBench workbench tour, interactive trust deck, integration tabs.
-- **文档** (`/docs/`) — 12 hand-written guides with client-side search (`⌘K`), sticky TOC, mobile drawer, syntax highlighting and callouts.
-- **Source** (`/source/`) — repo dossier, module explorer, build/verify instructions and release info.
-
-No dark theme. The whole site is warm porcelain, ink and vermilion.
-
-## Stack
-
-- Hand-written static site generator in `scripts/build.mjs` (Node 20+, ESM).
-- `esbuild` for TypeScript and CSS, `marked` + `shiki` for docs, self-hosted subsetted WOFF2 fonts.
-- Zero runtime dependencies; tiny vanilla TypeScript in `src/`.
-- Deployed to GitHub Pages by `.github/workflows/pages.yml`.
-
-## Develop
+使用与 CI 一致的 Node.js 22。
 
 ```sh
-npm install
-npm run build        # -> dist/
-npm run dev          # build + http://127.0.0.1:4173/
+npm ci
+npm run dev
 ```
 
-Other ports: `PORT=4174 node scripts/serve.mjs`.
+访问 http://127.0.0.1:4173/ 。预览服务器读取 `dist/`，没有热更新。修改源码后在另一个终端运行 `npm run build`，再刷新页面。可用 `PORT=4174 npm run dev` 切换端口。
 
-## Structure
+## 内容维护
 
-```text
-content/
-  site.mjs             site metadata, nav, docs groups
-  code-samples.mjs     code windows for the home page
-  docs/*.md            docs pages (frontmatter + markdown)
-scripts/
-  build.mjs            build pipeline: assets, HTML, docs, search index, sitemap, llms.txt
-  layout.mjs           <head>, header, footer, shared SVG
-  markdown.mjs         marked + shiki renderer, callouts, TOC, anchors
-  build-fonts.mjs      subset WOFF2 fonts into public/assets/fonts
-  serve.mjs            tiny static preview server
-  templates/           home, docs and source templates
-src/
-  home.ts docs.ts source.ts shared.ts
-  styles/              base.css + home.css / docs.css / source.css
-public/                brand icons, screenshots (WebP), fonts, 404.css, og.png
-```
+- **版本**。在 `content/site.mjs` 分别维护 Mote 主版本（源码标签）、预编译包版本和 MoteBench 安装包版本。先确认 GitHub Releases 有对应文件。标签可能早于二进制发布。文档正文使用 `{{moteVersion}}`、`{{downloadVersion}}` 和 `{{benchVersion}}`。
+- **文档**。`content/docs/*.md` 的 frontmatter 包含 title、description、group、en 和 updated。新增页面还需登记到 `content/site.mjs` 的 DOC_GROUPS。搜索索引按二级标题切分。
+- **页面**。`scripts/templates/` 管理首页、文档和源码页，`scripts/layout.mjs` 管理共享导航与元信息。交互和样式在 `src/`。首页粒子图支持暂停、减少动态效果和离屏停绘。
+- **资源**。`public/assets/shots/` 保存桌面演示截图。品牌改版时同步检查 `public/assets/og.png`（1200 × 630）。Instrument Sans 和 JetBrains Mono 已自托管，中文使用系统无衬线字体。只有更新西文字体时才需要 `npm run fonts`，依赖 curl、pyftsubset 和 Brotli。
 
-## Editing
+## 验证与部署
 
-- Docs live in `content/docs/*.md`. Frontmatter: `title`, `description`, `group`, `en`, `updated`.
-- Callouts use GitHub-style blockquotes: `> [!NOTE]`, `[!TIP]`, `[!WARNING]`, `[!IMPORTANT]`, `[!CAUTION]`.
-- After changing notable headings or hero copy, refresh the subsetted display font:
+`npm run build` 生成 HTML、搜索索引、sitemap、llms.txt 和 CNAME，并检查站内链接、锚点及搜索目标。若相邻目录有 `../mote`，还会检查 GitHub 主分支文档和源码引用，检查前请同步该仓库。
 
-  ```sh
-  npm run build
-  npm run fonts        # needs fonttools + brotli + pyftsubset available locally
-  npm run build
-  ```
-
-  The fonts are committed under `public/assets/fonts/`, so deploys do not need Python or network access.
-- Screenshots are real captures of the MoteBench interface (in-browser demo host) stored in `public/assets/shots/`.
-
-## Deploy
-
-Push to `main`; the workflow builds and publishes `dist/` to GitHub Pages with custom domain `mote.zhi.moe` (`CNAME` is written by the build and also kept in the artifact).
-
-DNS: `CNAME mote → zhimoe.github.io` on `zhi.moe`.
+推送到 main 会触发 [GitHub Pages 工作流](.github/workflows/pages.yml)，发布 `dist/` 到 mote.zhi.moe。
