@@ -3,7 +3,7 @@ title: 快速开始
 description: 从下载或构建开始，登录模型、准备共享运行环境、跑通第一次对话，再启动 Web Terminal 或进入 MoteBench 桌面工作台。
 group: 开始
 en: QUICKSTART
-updated: 2026-12-26
+updated: 2026-12-30
 ---
 
 Mote 有两种日常形态：**终端里的 `mote`** 与 **桌面上的 MoteBench**。二者共享同一颗内核、同一份配置与同一套会话存储。这一页帮你在几分钟内跑通第一条指令。
@@ -48,7 +48,7 @@ go build -o bin/mote ./cmd/mote
 
 ### 登录与自检
 
-Mote 支持 DeepSeek、OpenAI、Anthropic 与任意 OpenAI 兼容端点。运行登录向导，再检查环境：
+Mote 支持 DeepSeek、OpenAI（Chat Completions 与 Responses）、Anthropic、Google Gemini 与任意 OpenAI 兼容端点，并可配置故障自动切换的 `fallback` 备用模型。运行登录向导，再检查环境：
 
 ```sh
 ./bin/mote login
@@ -86,14 +86,16 @@ Summarize @README.md
 ```
 
 - 输入 `/` 触发命令补全，`/help` 查看分组帮助。
-- `/plan <task>` 以只读方式生成计划；`/plan approve` 恢复原权限模式并开始执行。
-- `/changes` 查看本次会话的逐文件快照；`/rewind` 选择消息并恢复文件快照。
+- `/btw <问题>` 复用当前热缓存发起只读旁路提问，不污染当前对话历史。
+- `/plan <task>` 以只读方式生成计划；`/plan edit` 用 `$VISUAL` / `$EDITOR` 修改计划草案，`/plan approve` 恢复原权限模式并开始执行。
+- `/undo` 与 `/redo` 无损步进撤销 / 重做上一轮消息与文件修改；`/changes` 查看逐文件快照，`/rewind` 回到指定历史消息。
 - `/resume` 重新打开历史会话；`/review` 对当前 Diff 发起只读审查。
 
-也可以用一条命令带首条消息启动：
+也可以用一条命令带首条消息或指定完全宿主访问模式启动：
 
 ```sh
 mote "检查当前项目"
+mote --yolo             # 等价于 --dangerously-skip-permissions，完全宿主访问
 mote -- "doctor"        # 与子命令重名或以 - 开头时，用 -- 传入
 ```
 

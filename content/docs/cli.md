@@ -3,7 +3,7 @@ title: 命令行与脚本
 description: Headless 单次调用、JSON / JSONL 输出、JSON Schema 校验、ACP 与 JSON-RPC、mote serve 参数、共享运行环境与审查回退命令。
 group: 使用 Mote
 en: CLI & SCRIPTS
-updated: 2026-12-26
+updated: 2026-12-30
 ---
 
 `mote` 既是交互式 TUI，也是可脚本化的 headless CLI。同一套引擎、工具、权限与审计：脚本里怎么跑，终端里就怎么跑。TUI、单次执行（`-p` / `run` / `exec`）与 `serve` 启动时会在后台准备共享 Python / Node 运行环境并发现内置文档技能；`rpc` 与 `acp` 不主动触发准备，仅使用已有环境（见 [配置、信任与沙箱](/docs/configuration/#共享运行环境与内置技能)）。
@@ -31,9 +31,15 @@ mote -p "List the main packages" --output-format stream-json
 
 # 附加图片（单次最多 4 张）
 mote -p "Describe this diagram" --image /path/to/diagram.png --json
+
+# 命令行启动有界验收目标（--verify auto 自动按仓库清单选择测试命令）
+mote --goal --verify auto "修复失败的测试"
+
+# 完全宿主访问模式（等价于 --approval yolo）
+mote --yolo -p "执行跨目录维护脚本"
 ```
 
-`-p`、`run`、`exec` 只支持同步委派；没有位置参数时从 stdin 读取，超过 **2 MiB** 拒绝。已有会话的单次 `--approval` 只作用于当前轮次，交互模式则会保存设置；已保存的 plan 在退出前保持只读。
+`-p`、`run`、`exec` 中的 `spawn_agent(background=true)` 会自动以同步阻塞方式安全完成；交互终端下并发工具请求审批会串行提示并支持 `Ctrl+C` 随时取消；没有位置参数时从 stdin 读取，超过 **2 MiB** 拒绝。已有会话的单次 `--approval` 只作用于当前轮次，交互模式则会保存设置；已保存的 plan 在退出前保持只读。
 
 ### 用 JSON Schema 约束输出
 

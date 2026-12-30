@@ -3,7 +3,7 @@ title: 配置、信任与沙箱
 description: 配置文件与登录凭据、工作区信任、工具权限与规则优先级、OS 沙箱与出口策略、共享运行环境、内置技能、环境变量与运行参数。
 group: 接入与部署
 en: CONFIGURATION & SANDBOX
-updated: 2026-12-26
+updated: 2026-12-30
 ---
 
 Mote 的默认值偏向安全：工作区内容在核心 CLI 中需要显式信任，子进程默认进入 `workspace-write` 沙箱，敏感操作始终需要审批，浏览器与私有网络访问权限默认开启。这一页说明如何按需调整，以及哪些边界不应该被跨过。
@@ -12,7 +12,7 @@ Mote 的默认值偏向安全：工作区内容在核心 CLI 中需要显式信�
 
 - 默认工作区是当前目录，可用 `--workspace` 选择根目录。全局配置默认位于 `~/.config/mote/config.json`，可用 `MOTE_CONFIG_DIR` 更换目录；数据目录遵循 `MOTE_DATA_DIR`。
 - 参照仓库里的 [config.example.json](https://github.com/zhimoe/mote/blob/main/config.example.json) 填写需要覆盖的字段。配置中的 `workspace` 留空或填 `.`，与选定根目录冲突或出现未知字段会导致启动失败。
-- 用 `mote login` 或 TUI `/login` 选择 DeepSeek、OpenAI、Anthropic 或 OpenAI 兼容端点；凭据按 `0600` 权限原子写入 `credentials.json`。
+- 用 `mote login` 或 TUI `/login` 选择 DeepSeek、OpenAI（`openai` Chat Completions 或原生 `responses`）、Anthropic、Google `gemini` 或任意 OpenAI 兼容端点，还可在 profile 下配置故障切换的 `fallback` 备用模型；凭据按 `0600` 权限原子写入 `credentials.json`。
 - 用 `mote doctor` 检查 provider、沙箱后端、工具与扩展。
 
 ```json
@@ -55,14 +55,14 @@ Mote 的默认值偏向安全：工作区内容在核心 CLI 中需要显式信�
 /trust deny       拒绝
 ```
 
-也可以运行 `mote trust`、传入 `--trust`，或在 MoteBench 的工作区菜单 / 对话横幅中信任。MoteBench 中首次手动选择的新工作区默认信任；已登记目录保留原有选择，重新选择不会撤销拒绝，历史目录不会批量升级。项目指令可来自 `MOTE.md`、`AGENTS.md`、`AGENTS.override.md` 或 `CLAUDE.md`；MoteBench 的 Rules 面板会显示 32 KB 预算与加载顺序。
+也可以运行 `mote trust`、传入 `--trust`，或在 MoteBench 的工作区菜单 / 对话横幅中信任。MoteBench 中首次手动选择的新工作区默认信任；已登记目录保留原有选择，重新选择不会撤销拒绝，历史目录不会批量升级。项目指令除根目录与子目录沿途的 `MOTE.md`、`AGENTS.md`、`AGENTS.override.md`、`CLAUDE.md`（总预算 32 KB）外，还支持 `~/.config/mote/rules/*.md` 与受信任工作区 `.mote/rules/*.md`、`.agents/rules/*.md`、`.claude/rules/*.md`（声明 `paths:` 或 `globs:` frontmatter 的规则仅在访问匹配文件时按需注入）。
 
 ## 工具权限与审批
 
 审批模式只有 `auto` 与 `yolo`，默认 `auto`；规则优先级为 **deny › ask › allow**。`plan` 是由 `/plan`、`/review` 进入的只读边界。
 
-- **`auto`**：自动放行读、工作区内写、系统临时目录新建文件与普通 Shell 命令（含 `&&`、管道、`cd`、`sed`、解释器脚本）；写入工作区外已有路径、破坏性命令（如 `git reset --hard`、`git clean -fd`、`git push --force`、`git checkout -- .`）、敏感文件（凭据、`.env`、agent 配置）与凭据访问命令，以及显式 ask 规则需要审批。
-- **`yolo`**：跳过常规文件和命令审批；显式 deny/ask、protected path、危险命令黑名单、敏感文件与凭据访问、`browser eval/download` 仍拦截或要求确认；消费不可信输出后的执行 / 外部调用重新要求审批。
+- **`auto`**：自动放行读、工作区内写、沙箱隔离缓存/临时目录新建文件与普通 Shell 命令（含 `&&`、管道、`cd`、`sed`、解释器脚本）；写入工作区外路径、破坏性命令（如 `git reset --hard`、`git clean -fd`、`git push --force`、`git checkout -- .`）、读取或写入敏感文件（凭据、`.env`、agent 配置）与凭据访问命令，以及显式 ask 规则需要审批；指向 `.git` 元数据的直接工具与 Shell 写入在 `auto` / `plan` 下硬拒绝。
+- **`yolo`**：完全宿主访问模式（`--yolo` / `--dangerously-skip-permissions`）：免除常规文件、命令、敏感路径、`.git`、浏览器动作与污点重审审批，默认绕过 OS 沙箱（显式配置 `sandbox.no_network=true` 除外）、透传完整宿主环境变量并放开工作区外路径读写；仅保留毁灭性系统抹除黑名单（如 `rm -rf /`、`mkfs.`）与显式配置的 `deny` / `ask` 规则。
 - **`plan`**：只读，写与执行直接拒绝；`/plan off` 或 `/plan approve` 恢复到进入前的模式。
 
 规则写法：
@@ -72,10 +72,10 @@ Mote 的默认值偏向安全：工作区内容在核心 CLI 中需要显式信�
 | `tool` 或 `*` | 任意参数 |
 | `tool(pattern)`（命令） | 完整命令的 glob（`*`、`**`、`?`）；`shell(...)` 与 `run_command(...)` 同样作用于 `write_stdin` 输入 |
 | `tool(pattern)`（文件） | 绝对路径或工作区相对路径的 glob |
+| `web_fetch(pattern)` / `browser(pattern)` | 按规范化 Origin、主机名（含子域）或 Origin+路径前缀匹配，避免 URL 查询串子串绕过 |
 
-- 直接写入 `.git` 元数据会被拒绝，不能通过审批放行。
-- 敏感操作（写 `.env` / 凭据、访问凭据的命令）在包括 `yolo` 的所有模式下都需要审批，且不会被会话内持续授权绕过。
-- 会话中的持续授权只匹配相同工具与参数。
+- 在 `auto` 与 `plan` 下，直接写入 `.git` 元数据会被硬拒绝，且 `ask_rule` / `sensitive_path` / `sensitive_command` 不会被会话持续授权绕过。
+- `web_fetch` 与 `browser(action="open")` 的会话持续授权按 **Origin**（`scheme://host:port`）作用域隔离，跨到新站点重新审批，且 `browser` 的 Origin 授权仅覆盖 `open` 导航，不顺带豁免 `eval` 或 `download`。
 - `git_commit` 默认提交已有暂存区；传入 `paths` 时仅暂存并提交指定路径。
 
 ## 网页与网络出口
@@ -89,7 +89,7 @@ Mote 的默认值偏向安全：工作区内容在核心 CLI 中需要显式信�
 
 ### 不可信输出与污点
 
-网页抓取 / 搜索、浏览器、MCP、插件、技能资源文件与脚本等工具输出会被标记为不可信并进入当前轮次。此后需要执行（`exec`）或访问外部能力（`web_fetch`、`web_search`、`browser`、MCP / 插件工具）的调用，即使在 `auto` / `yolo` 下也会重新要求审批；没有交互审批通道时拒绝。本地只读工具仍可继续使用，已按原工具和参数授权过的调用不重复询问。
+网页抓取 / 搜索、浏览器与非只读 MCP 工具输出会包裹 `<untrusted-data>` 并标记当前会话污点。在 `auto` 模式下，此后涉及外发通信或具网络出口 / 敏感环境变量访问的 Shell 调用会触发 `taint_reapproval` 重新审批（沙箱内纯本地校验命令如 `go test` / `pytest`，以及 `web_search`、只读 `browser` 观察动作与显式 `ReadOnlyHint=true` 的免确认 MCP 工具免重复弹窗，但仍维持污点标记）；没有交互审批通道时拒绝。用户与受信任工作区的技能资源不标记污点，但执行脚本仍走 Shell 策略与沙箱。
 
 ## OS 沙箱
 
@@ -149,7 +149,8 @@ MOTE_REQUIRE_NATIVE=1 go test -count=1 -v ./internal/sandbox
 - **共享运行环境**：`serve`、TUI 与 headless（`-p` / `run` / `exec`）启动时会在后台准备 `<data_dir>/runtime`（默认数据目录或 `MOTE_RUNTIME_ENV_DIR`）；`rpc` 与 `acp` 不主动启动准备，仅使用已有环境。Python 环境优先用 `uv venv`（没有 `uv` 时用 `python3 -m venv`）创建在 `runtime/python`，预装 `pypdf`、`pdfplumber`、`python-docx`、`openpyxl`、`python-pptx`、`reportlab`、`Pillow`、`requests`、`httpx`、`pandas`、`numpy`、`matplotlib`；安装后与缓存命中时都会用 `-I` 隔离解释器加 `importlib.util.find_spec` 校验依赖，损坏的共享环境不会自动清空。Node 仅在宿主同时存在 `node` 与 `npm` 时把 `docx`、`pptxgenjs`、`xlsx` 安装到 `runtime/node` 并通过 `NODE_PATH` 暴露，缺少工具链时保持可选。准备过程使用进程锁与 30 分钟失败退避，并向 Shell 子进程注入 `PATH`、`NODE_PATH`、`MOTE_RUNTIME_ENV`、`MOTE_PYTHON`、`VIRTUAL_ENV`、`PYTHONDONTWRITEBYTECODE=1` 及 `runtime/cache` 下的缓存目录；沙箱只读挂载环境目录、仅 `runtime/cache` 可写，Linux bwrap 会额外只读绑定该目录。`MOTE_DISABLE_RUNTIME_ENV=1` 可关闭自动准备。
 - **附加工具目录**：`MOTE_TOOLS_DIR` 指向随应用分发的工具目录（如 `rg`、`fd`、`agent-browser`）时，Mote 优先解析这些工具、注入 `PATH`、写入系统提示的检索说明，并在沙箱中只读挂载。
 - **内置技能**：`pdf`、`docx`、`xlsx`、`pptx` 四个技能（含只读解析脚本 `extract_pdf.py`、`read_docx.py`、`read_xlsx.py`、`read_pptx.py`）内嵌在 Mote 中，启动时原子物化到 `<data_dir>/builtin-skills/<version>`；发现顺序为内置技能、用户技能、受信任工作区技能与 `skills_dirs`，后出现的同名技能覆盖先前的，因此用户 / 工作区 / 配置目录可覆盖内置技能。
-- **系统提示**：稳定前缀包含身份与工作方式、由活动工具元数据生成的 `<tools>` / `<tool_rules>`、可选 `agent.system_prompt_file` 与 `<runtime_environment>`（托管环境或检测到 `rg` / `fd` 时生成）；动态块包含受信任时的 `<project_instructions>` 与 `<skills>`（`<available_skills>` XML 目录，带使用策略、XML 转义、确定性排序与 16 KiB 预算）。仅当活动注册表包含 `tool_search` 时生成检索说明，其激活按会话保持，自定义工具过滤始终限制实际下发的 Schema。提示词在工具 / 插件 / MCP 注册完成后构建，并在重载、技能刷新（包括 `GET /api/v1/skills`）、指令更新或运行环境启动后重建；Anthropic 在稳定前缀末尾放置块级缓存断点。
+- **双层持久记忆**：`memory` 工具与 MoteBench 共用两层 `0600` JSON 存储——全局个人记忆 `~/.config/mote/memories.json`（注入 `<personal_memory>`）与按符号链接展开后的 Git 主仓根归一化的项目级隔离记忆 `~/.config/mote/projects/<slug>-<hash>/memories.json`（同一仓库多分支 / 子代理 Worktree 自动共享且不污染工作区 Git，注入 `<project_memory>`）；每层上限 30 条 / 4 KiB，单条最多 500 字符，并自动拒绝疑似密码、Token 与 API Key。
+- **系统提示**：稳定前缀包含身份与工作方式、由活动工具元数据生成的 `<tools>` / `<tool_rules>` 及可选 `agent.system_prompt_file`；动态块包含 `<runtime_environment>`、`<personal_memory>`、`<project_memory>`、受信任时的 `<project_instructions>`、`<skills>`（`<available_skills>` XML 目录，16 KiB 预算）与 `<mcp_instructions>`。所有模型适配器（Anthropic、OpenAI、Responses、Gemini）均采用确定性 JSON 序列化以保护上游 Prompt KV Cache。
 
 ## 环境变量
 
@@ -173,17 +174,18 @@ MOTE_REQUIRE_NATIVE=1 go test -count=1 -v ./internal/sandbox
 
 | 配置 | 默认 | 说明 |
 | --- | --- | --- |
-| `agent.max_turns` / `turn_timeout_sec` | 50 / 600 | 单轮最大步数与超时 |
+| `agent.max_turns` / `turn_timeout_sec` | 0 / 0 | 单轮最大步数与超时（`0` 表示不限，长任务由预算、空闲看门狗与循环检测守护） |
 | `agent.compact_threshold` | 100000 | 自动压缩阈值 |
-| `agent.compact_max_tokens` / `compact_input_chars` / `compact_max_failures` | 2048 / 48000 / 3 | 结构化压缩摘要输出预算、输入字符预算与连续失败熔断 |
-| `agent.max_output_continuations` / `max_output_tokens_boost` | 2 / 0 | 输出被截断后的续写次数，以及首次截断时尝试提升 `max_tokens`（0 关闭） |
-| `agent.max_tool_output_bytes` / `tool_result_budget_tokens` | 30720 / 0 | 单次工具输出内联上限；聚合预算（0 取 `compact_threshold` 一半）替换最旧结果并持久化占位符 |
-| `agent.max_parallel_agents` | 4 | 每根轮次活跃子代理上限 |
-| `agent.max_subagent_depth` | 2 | 子代理嵌套深度；`0` 禁用委派 |
+| `agent.compact_max_tokens` / `compact_input_chars` / `compact_max_failures` | 8192 / 48000 / 3 | 结构化压缩摘要输出预算、输入字符预算与连续失败熔断 |
+| `agent.max_output_continuations` / `max_output_tokens_boost` | 2 / 8192 | 输出被截断后的续写次数，以及首次截断时尝试提升 `max_tokens`（超上限自动回退） |
+| `agent.max_tool_output_bytes` / `tool_result_budget_tokens` | 65536 / 0 | 单次工具输出内联上限（超出落盘只读溢出文件）；聚合预算替换最旧大结果 |
+| `agent.max_parallel_agents` / `max_parallel_tools` | 4 / 8 | 每根轮次活跃子代理上限与单步并行工具上限 |
+| `agent.max_subagent_depth` | 1 | 子代理嵌套深度；`0` 禁用委派 |
+| `agent.lsp` / `shell_snapshots` | `false` / `false` | 受信任工作区常驻增量 `LSPPool` 代码智能与诊断；前台 Shell 文件快照 |
 | `agent.max_cost_usd` | 0 | 非零时按估算费用限制任务树；单次请求可能超额 |
-| `permissions.allow_private_net` | `true` | 允许浏览器与私网 / 回环访问；显式 `false` 保留并始终序列化 |
-| `plugins.memory_limit_mb` / `timeout_sec` | 64 / 30 | 每个 MoeJS 插件的内存与回调超时 |
+| `permissions.allow_private_net` | CLI `false`（桌面默认开启） | 控制回环、RFC1918 私网与元数据地址访问；显式 `false` 始终保留 |
+| `plugins.memory_limit_mb` / `timeout_sec` | 64 / 30 | 每个 MoeJS 插件的内存上限，以及插件回调与 `hooks.json` 命令钩子的默认超时 |
 | `files.max_upload_bytes` / `max_session_artifacts` | 8 MiB / 32 | 上传、发布与产物限额（单文件配置上限 1 GiB） |
-| `prices_per_million` | 见内置估算 | 覆盖 input、output、cache_read、cache_write 四项美元单价；未知模型按 15 / 75 / 15 / 18.75 估算 |
+| `prices` | 见内置估算 | 覆盖 input、output、cache_read、cache_write 四项美元单价 |
 
 DeepSeek 内置 profile 默认 `max_tokens=65536`（其他内置 profile 默认 `32768`），避免高推理强度下输出预算被推理内容耗尽。子代理的合并、预算与恢复语义见 [子代理与工作树](/docs/agents/)；完整条目以仓库 [配置示例](https://github.com/zhimoe/mote/blob/main/config.example.json) 为准。

@@ -3,7 +3,7 @@ title: 终端 TUI
 description: 在终端里完成对话、审批、计划、审查、回退与后台子代理协作；底部状态栏、slash 命令、权限模式、OSC 7501 与快捷操作速查。
 group: 使用 Mote
 en: TERMINAL TUI
-updated: 2026-12-26
+updated: 2026-12-30
 ---
 
 `mote` 打开交互式 TUI。命令只在单行输入以 `/` 开头时触发；`@path` 和图片附件会随下一次普通 prompt 发送。TUI 与 MoteBench、Web Terminal、HTTP API 共享同一个引擎与会话存储。启动时会在后台准备共享 Python / Node 运行环境并发现内置 `pdf` / `docx` / `xlsx` / `pptx` 技能（见[配置、信任与沙箱](/docs/configuration/#共享运行环境与内置技能)）。
@@ -15,6 +15,7 @@ updated: 2026-12-26
 ```sh
 mote                       # 打开 TUI 等待输入
 mote "检查当前项目"         # 打开 TUI 并按当前审批模式自动发送首条消息
+mote --yolo                # 或 --dangerously-skip-permissions：开启完全宿主访问模式
 mote -- "doctor"           # 与子命令重名或以 - 开头时用 -- 传入
 mote tui --session ID "继续检查"   # 在恢复的会话中发送首条消息
 ```
@@ -53,8 +54,8 @@ Mote 会在多个回合间保留目标和验收结果。测试失败时，下一
 
 | 模式 | 行为 |
 | --- | --- |
-| `auto` | 默认。自动放行读、工作区内写、系统临时目录新建文件和普通 Shell 命令；写入工作区外已有路径、敏感文件、破坏性命令、凭据访问和显式 ask 规则需要审批；`.git` 元数据写入硬拒绝。 |
-| `yolo` | 跳过常规文件和命令审批；显式 deny/ask、protected path、`.git` 元数据硬拒绝、危险命令黑名单、敏感文件与凭据访问、`browser eval/download` 仍拦截或要求确认；消费不可信输出后的执行与外部工具调用仍重新要求审批。 |
+| `auto` | 默认。自动放行读、工作区内写、沙箱隔离缓存/临时目录新建文件和普通 Shell 命令；写入工作区外路径、读取或写入敏感凭据（`.env` / `.ssh` 等）、破坏性命令、凭据访问命令、显式 ask 规则以及消费不可信输出后的跨源外发或网络执行命令需要审批；`.git` 元数据写入硬拒绝。 |
+| `yolo` | 完全宿主访问模式（`--yolo` / `--dangerously-skip-permissions`）：免除常规文件、命令、敏感路径、`.git`、浏览器动作与污点重审审批，默认绕过 OS 沙箱（显式配置 `sandbox.no_network=true` 除外）、透传完整宿主环境变量并放开工作区外路径读写；**仅保留毁灭性系统抹除黑名单（如 `rm -rf /`、`mkfs.`）与用户显式配置的 `deny` / `ask` 规则**。 |
 | `plan` | 只读边界：写和执行直接拒绝。由 `/plan`、`/review` 进入，用 `/plan off` 或 `/plan approve` 恢复到进入前的 `auto` 或 `yolo`。 |
 
 模式随会话保存；用 `mote tui --session ID` 启动会加载当前分支。不保留 `auto-edit`、`read-only`、`full-auto` 等旧别名。
@@ -108,7 +109,10 @@ TUI 底部使用统一的一行状态栏：左侧是模式、模型与推理强�
 | `/resume [id]` | 打开最近 session picker，或直接恢复指定 ID |
 | `/changes [id]` | 列出当前分支每个文件的最新快照；传完整 ID 查看编号代码块 |
 | `/changes reject <id> [编号…]` | 撤销快照中的选定代码块，省略编号则撤销整个文件的这次改动 |
+| `/undo` | 无损撤销上一轮用户消息与工作区文件快照（自动将上一轮输入恢复到输入框草稿，可用 `/redo` 还原） |
+| `/redo` | 无损重做最近一次 `/undo` 撤销的轮次与文件改动（磁盘被外部并发修改时自动阻止覆盖） |
 | `/rewind [message-id]` | 选择或指定消息，恢复文件快照并把分支移到该消息（plan 模式下禁用） |
+| `/btw <question>` | 复用当前会话热 KV 缓存前缀发起只读旁路提问，不写入当前对话上下文与历史 |
 | `/diff [staged\|path]` | 显示 `git diff` |
 | `/copy [last\|user\|tool\|selection\|code]` | 复制 transcript、选中文本或最近代码块 |
 | `/tools [+name\|-name\|reset]` | 列出或切换当前 session 的工具，选择按会话持久化 |
@@ -140,6 +144,7 @@ TUI 底部使用统一的一行状态栏：左侧是模式、模型与推理强�
 | --- | --- |
 | `/plan` | 进入或显示 plan mode |
 | `/plan <task>` | 以只读方式生成计划，模型会调用 `update_plan` |
+| `/plan edit` | 在 `$VISUAL` / `$EDITOR` 中打开并直接编辑当前计划草案 |
 | `/plan approve` | 恢复原权限模式，并启动执行计划的普通轮次（仍走审批） |
 | `/plan off` | 退出 plan mode，恢复进入前的权限模式 |
 | `/review [staged\|path]` | 生成 diff 并启动只读 review 轮次，不修改文件 |
@@ -155,10 +160,11 @@ TUI 底部使用统一的一行状态栏：左侧是模式、模型与推理强�
 
 先用 `/changes` 查看当前分支的文件快照：
 
-1. **代码块级撤销**：`/changes reject <id> [编号…]` 撤销选定代码块；省略编号撤销整个文件的这次改动。
-2. **回到指定消息**：`/rewind [message-id]` 选择消息，先校验必需快照与内容摘要，再恢复文件并把会话分支移到该消息。
-3. **冲突保护**：若文件被并发修改，Mote 会阻止覆盖；如果替换或分支更新失败，会尝试逆序恢复已写入内容。
-4. **回退边界**：每个文件版本最多 8 MiB；Shell、上传与外部 MCP 的副作用不在回退范围内。
+1. **无损步进撤销与重做**：`/undo` 一键回退上一轮消息与文件改动并恢复原提问草稿，误撤后可用 `/redo` 无损重放。
+2. **代码块级撤销**：`/changes reject <id> [编号…]` 撤销选定代码块；省略编号撤销整个文件的这次改动。
+3. **回到指定消息**：`/rewind [message-id]` 选择消息，先校验必需快照与内容摘要，再恢复文件并把会话分支移到该消息。
+4. **冲突保护**：若文件被外部并发修改，Mote 会阻止覆盖并同步更新 `FileStateCache`；如果替换或分支更新失败，会尝试逆序恢复已写入内容。
+5. **回退边界**：每个文件版本最多 8 MiB；Shell、上传与外部 MCP 的副作用不在回退范围内。
 
 非交互场景可以用 CLI 精确回退：
 
@@ -186,7 +192,7 @@ TUI 支持 Program Status Protocol（OSC 7501，由 Rex 提出），向兼容终
 
 ## 审批与计划细节
 
-- 审批弹窗显示结构化策略来源（Policy stage，如 `sensitive_path`、`ask_rule`、`destructive_command` 与命中规则）、原因与 diff / 参数；`v` 切换全屏查看长 diff 或长命令，`PgUp` / `PgDn` 滚动，`y` / `a` / `n` / `f` 键位保持不变。
+- 审批弹窗显示结构化策略来源（Policy stage，如 `sensitive_path`、`ask_rule`、`destructive_command` 与命中规则）、原因与 diff / 参数；`v` 切换全屏查看长 diff 或长命令，`PgUp` / `PgDn` 滚动，`y` / `a` / `n` / `f` 键位保持不变。后台子代理在父轮次结束后请求工具授权或调用 `ask_parent` 提问时，TUI 也会实时推送独立审批弹窗与通知。
 - 在交互式 TUI 中 `update_plan` 无需进入 `/plan` 即可用，模型会在输入框上方实时维护最多 12 步任务清单；`/plan` 草稿、任务清单与进入前的权限模式按会话保存。
 - 权限与提问交互排队按到达顺序处理；`Esc` 中断当前轮次，再次 `Ctrl+C` 退出。
 

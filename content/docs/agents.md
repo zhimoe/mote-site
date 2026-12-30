@@ -3,7 +3,7 @@ title: 子代理与工作树
 description: 同步与后台子代理、独立工作树的创建、审查、摘要校验与合并，以及父会话工具、预算和并发限制。
 group: 使用 Mote
 en: SUBAGENTS & WORKTREES
-updated: 2026-12-26
+updated: 2026-12-30
 ---
 
 当一个任务可以拆开做，Mote 让子代理在隔离的工作树里并行推进；父会话保持干净，只接收经过审查的改动。
@@ -59,19 +59,19 @@ updated: 2026-12-26
 
 | 配置项 | 默认 | 说明 |
 | --- | --- | --- |
-| `agent.max_parallel_agents` | 4 | 每个根轮次的活跃子代理上限（同步、后台与嵌套都计入）；达到上限立即返回工具错误 |
-| `agent.max_subagent_depth` | 2 | 子代理嵌套深度；`0` 禁用委派 |
+| `agent.max_parallel_agents` | 4 | 每个根轮次的活跃子代理上限（只读与 worktree 子代理可并行，共享工作区可写子代理串行）；达到上限立即返回工具错误 |
+| `agent.max_subagent_depth` | 1 | 子代理嵌套深度；`0` 禁用委派 |
 | `agent.max_cost_usd` | 0 | 非零时同一任务树一次只允许一个模型请求，按估算扣费后放行下一次；单次请求可能超额 |
-| `agent.max_turns` | 50 | 根代理的最大步数；子任务 front matter 可用 `max_turns` 覆盖（默认 15） |
+| `agent.max_turns` | 0（不限） | 根代理单轮最大步数（`0` 为不限）；子任务默认最多 100 步（最后一步自动收束总结，并带 210 秒软收尾提醒），可用 front matter `max_turns` 覆盖 |
 
 - 后台任务与父会话共享根轮次预算，但分开记录用量；汇总时不要重复累加同步子任务（同步用量已计入父 trace）。
-- 子任务 front matter 可指定同一 provider 的 `model`、`allowed_tools` 与 `max_turns`；省略白名单时继承父级，空数组禁用全部工具。
-- 后台可写代理不能使用父轮次的审批或问答回调；需要审批的操作会被拒绝，需要澄清时通过 `ask_parent` 提问。
-- 重启后，非隔离的旧代理仍可继续追加任务；独立工作树代理需要重新委派，临时目录与私有工具目录不会跨重启恢复。
+- 子任务配置（`.mote/agents/*.md`）可指定跨供应商的 `provider`、`model`（或 `provider/model`）、`reasoning_effort`、`allowed_tools` 与 `max_turns`；只读子代理会自动从 Schema 中剔除变更与执行类工具，子代理消费不可信输出后的污点会动态传播回父轮次。
+- 在 TUI 与 `mote serve` / MoteBench 中，后台子代理完成、失败或调用 `ask_parent` 提问时会主动发出结构化 `EventNotice` 并在父会话下一模型步注入 `<background_notifications>`；后台子代理请求工具授权会通过独立交互通道投递到 TUI 审批面板或 HTTP `GET /api/v1/pending` 全局待处理列表。
+- 重启后，非隔离的旧代理仍可继续追加任务；独立工作树代理不会跨重启恢复工作树续跑，但工作树改动快照会持久化保存，可通过 `GET /api/v1/sessions/{id}/agents/{agentID}/patch` 或 MoteBench 的 Agents 面板找回完整统一补丁。
 
 ## 在 MoteBench 中
 
-右侧工具面板的 **Agents** 页签列出所有子代理：读取其完整报告、在运行时继续引导（Steer）或停止，不会打断主会话。后台任务完成或等待审批时，侧栏标签、系统通知与 Dock 角标会提醒你。
+右侧工具面板的 **Agents** 页签列出所有子代理：读取其完整报告、查看隔离工作树的基线提交并一键复制 / 导出恢复补丁，或在运行时继续引导（Steer）与停止。后台任务完成、提问或等待审批时，顶栏「待处理收件箱」、侧栏标签、系统通知与 Dock 角标会实时提醒你。
 
 ## 接着读
 

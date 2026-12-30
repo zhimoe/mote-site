@@ -3,7 +3,7 @@ title: 扩展：Skills · MCP · 插件
 description: 用 SKILL.md 与内置文档技能按需加载工作流，用 MCP 连接外部工具与 OAuth 2.1，用 MoeJS 编写 JS/TS 插件，再用 Codemode 把多次工具调用收进一次沙箱脚本。
 group: 使用 Mote
 en: EXTENSIONS
-updated: 2026-12-26
+updated: 2026-12-30
 ---
 
 Mote 提供四层扩展能力：**Skills** 是按需加载的说明书并内置 `pdf` / `docx` / `xlsx` / `pptx` 文档技能，**MCP** 连接外部进程与远程服务，**JS/TS 插件**直接扩展工具、钩子与斜杠命令，**Codemode** 让模型在沙箱里编排前两者。所有扩展都遵守同一套权限、审批与审计。
@@ -17,8 +17,8 @@ Mote 扫描以下位置，后出现的同名技能覆盖先前的：
 | 作用域 | 目录 |
 | --- | --- |
 | 内置（内置技能随 Mote 物化） | `<data_dir>/builtin-skills/<version>`：`pdf`、`docx`、`xlsx`、`pptx`，含只读解析脚本；用户 / 工作区 / 配置目录的同名技能可覆盖 |
-| 用户 | `~/.config/mote/skills/` 与 `~/.agents/skills/` |
-| 工作区（需信任） | `<workspace>/.agents/skills/` 与 `<workspace>/.mote/skills/` |
+| 用户 | `~/.config/mote/skills/`、`~/.agents/skills/`、`~/.claude/skills/` 与 `~/.codex/skills/` |
+| 工作区（需信任） | `<workspace>/.agents/skills/`、`<workspace>/.mote/skills/`、`<workspace>/.claude/skills/` 与 `<workspace>/.codex/skills/` |
 | 自定义 | 配置中的 `skills_dirs` |
 
 内置技能依赖[共享运行环境](/docs/configuration/#共享运行环境与内置技能)中的 Python 库（如 `pypdf`、`pdfplumber`、`python-docx`、`openpyxl`、`python-pptx`、`reportlab`、`Pillow`、`pandas`、`numpy`、`matplotlib`），无需为每个项目重复安装。`GET /api/v1/skills` 每次请求会重新扫描技能目录并刷新技能摘要与系统提示；TUI 可用 `/reload` 重载技能、插件、MCP 与项目指令。
@@ -120,7 +120,7 @@ mote.on("before_tool", (ev) => {
 | API | 作用 |
 | --- | --- |
 | `mote.registerTool({ name, description, riskLevel, parameters, execute })` | 注册工具；`riskLevel` 取 `read` / `write` / `exec`，省略为 `exec` |
-| `mote.on(event, handler)` | 生命周期钩子：`user_prompt`、`before_tool`、`after_tool`、`stop` |
+| `mote.on(event, handler)` | 生命周期钩子：`user_prompt`、`before_tool`、`after_tool`、`stop`、`turn_start`、`turn_end`、`subagent_start`、`subagent_stop`、`pre_compact`、`post_compact`、`permission_request`、`file_changed`、`tool_failure` |
 | `mote.registerCommand({ name, description, handler })` | 注册 TUI 斜杠命令，例如 `/hello` |
 | `mote.log(...args)` | 输出到宿主日志 |
 
@@ -138,6 +138,39 @@ mote.on("before_tool", (ev) => {
 | 冲突 | 插件不能占用已有工具名或 `mcp__` 前缀，命令之间不能重名 |
 
 示例插件见 [examples/plugins](https://github.com/zhimoe/mote/tree/main/examples/plugins)：`git_guard.js` 与 `release_helper.ts`。
+
+## 声明式命令钩子（hooks.json）
+
+当需要在工具调用前后运行宿主机工程工具链（如自动执行 `gofmt` / `prettier`、企业合规检查或结束前强制跑验收测试）时，可配置 `~/.config/mote/hooks.json` 或受信任工作区的 `.mote/hooks.json`：
+
+```json
+{
+  "hooks": {
+    "before_tool": [
+      {
+        "matcher": "delete_file",
+        "command": "echo '禁止直接删除文件' >&2; exit 2",
+        "timeout_sec": 10
+      }
+    ],
+    "after_tool": [
+      {
+        "matcher": "write_file|edit_file",
+        "command": "gofmt -w . && printf '{\"additional_context\":\"已自动执行 gofmt\"}'"
+      }
+    ],
+    "stop": [
+      {
+        "command": "go test ./... >/dev/null || { echo '单测未通过，请继续修复' >&2; exit 2; }"
+      }
+    ]
+  }
+}
+```
+
+- 钩子进程以 JSON 从 `stdin` 接收事件负载，并自动获得 `MOTE_HOOK_EVENT`、`MOTE_WORKSPACE`、`MOTE_SESSION_ID` 与 `MOTE_TOOL_NAME` 环境变量；超时或取消时按进程组 / Job Object 完整回收子进程树。
+- 退出码 `2` 或输出 JSON `{"block": true, "reason": "..."}` 会拦截当前操作；`before_tool` 返回 `{"updated_args": {...}}` 可在进入权限策略评估前改写工具参数。
+- `after_tool` 修改工作区文件后，引擎会自动刷新 `FileStateCache` 防止后续编辑误报并发冲突，并支持通过 `{"additional_context": "..."}` 向模型附加反馈；`stop` 返回 `{"continue": true, "reason": "..."}`（或退出码 `2`）会驱动模型自动续跑（单轮最多 3 次）。
 
 ## Codemode：一次工具调用，做完一串事
 

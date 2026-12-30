@@ -3,7 +3,7 @@ title: Web Terminal 与 HTTP API
 description: 启动 mote serve，用 Bearer Token 创建会话、提交异步轮次、消费 SSE / WebSocket 事件，并了解审批、文件、产物与探针接口。
 group: 接入与部署
 en: WEB TERMINAL & API
-updated: 2026-12-26
+updated: 2026-12-30
 ---
 
 `mote serve` 是一个单进程服务：内嵌 Web Terminal、HTTP API、SSE 与同源 WebSocket。HTTP 客户端与 MoteBench、TUI 使用同一套会话引擎，事件带递增 `seq` 并支持断线续传。
@@ -58,10 +58,13 @@ curl -fsS -H "$auth" "$api/sessions/$sid/state"
 | `POST /api/v1/sessions/{id}/prompt` | 提交一轮请求。`wait:false` 返回 `202` 与 `trace.turn_id` |
 | `GET /api/v1/sessions/{id}/state` | 返回 `busy`、`active_turn_id`、`last_seq`、待审批、待回答与最新运行记录 |
 | `GET /api/v1/sessions/{id}/events` | SSE 事件流；支持 `Last-Event-ID` 续传 |
-| `GET /api/v1/sessions/{id}/ws` | 同源 WebSocket；可传 `last_seq`。游标失效时收到 `resync_required` |
+| `GET /api/v1/sessions/{id}/ws`、`POST …/ws-ticket` | 同源 WebSocket（或短期一次性 ticket 鉴权连接）；可传 `last_seq`，游标失效时收到 `resync_required` |
 | `POST /api/v1/sessions/{id}/cancel` | 取消当前轮次；已排队的后续请求保留 |
+| `GET /api/v1/pending`、`GET /api/v1/sessions/{id}/pending` | 列出实例或单会话待决的交互审批与提问（含后台子代理来源元数据与过期时间） |
 | `POST /api/v1/approvals/{id}` | 提交 `{"approved":true,"always_allow":false}` |
 | `POST /api/v1/asks/{id}` | 提交 `{"answer":"答复内容"}` |
+| `POST /api/v1/sessions/{id}/goal`、`GET …/goal`、`POST …/goal/stop`、`GET …/goal/recovery` | 启动、查询、停止自主目标循环，或获取重启后的现场核对与恢复摘要 |
+| `POST /api/v1/sessions/{id}/schedules`、`GET …/schedules`、`DELETE …/schedules/{scheduleID}` | 管理会话级定时或文件监听触发任务（单会话上限 64 条） |
 | `GET /api/v1/sessions/{id}/queue` | 查看 `revision`、steering 与 followup 待执行项 |
 | `PATCH /api/v1/sessions/{id}/queue/{itemID}` | 编辑排队项 `text` / `images`（可带 `expected_revision`，冲突返回 `409`），发布 `queue_update` |
 | `DELETE /api/v1/sessions/{id}/queue/{itemID}`、`POST …/queue/clear` | 撤回单项或清空待执行项并递增 revision |
@@ -102,7 +105,7 @@ curl -fsS -H "$auth" "$api/sessions/$sid/state"
 | `GET /api/v1/sessions/search?q=&limit=` | 跨会话 SQLite 全文搜索 |
 | `GET /api/v1/sessions/{id}/changes`、`/diff`、`POST …/rewind/preview` | 变更快照、限定长度的 Diff 预览与回退预检（不写文件） |
 | `GET /api/v1/sessions/{id}/export?format=markdown\|json` | 导出经脱敏的会话内容 |
-| `GET /api/v1/sessions/{id}/agents`、`…/agents/{agentID}`、`…/steer`、`…/stop` | 列出子代理、读取报告、引导或停止 |
+| `GET /api/v1/sessions/{id}/agents`、`…/agents/{agentID}`、`…/agents/{agentID}/patch`、`…/steer`、`…/stop` | 列出子代理、读取报告、获取隔离工作树持久化补丁、引导或停止 |
 
 实时 `audit` 事件只由 JSON-RPC 推送；HTTP 使用 `GET /api/v1/audit` 查询。
 

@@ -11,10 +11,10 @@ export const CODE_SAMPLES = {
 ● 应用补丁 src/lib/refresh.ts  (+18 −4)
 ✓ pnpm test · 18 passed in 1.4s
 
-› /review
-  → 只读审查当前 Diff，不改动文件
-› /rewind
-  → 选择消息，恢复文件快照并回退分支`,
+› /btw 为什么 refreshToken 这里要用单飞锁？
+  → 复用热缓存只读旁路作答，不写入当前会话上下文
+› /undo
+  → 无损撤销上一轮消息与文件修改（随时可 /redo 恢复）`,
   },
   cli: {
     title: "script.sh",
@@ -34,9 +34,10 @@ mote -p "Reply as JSON with a summary field" \\
     title: "shared-config.sh",
     meta: "DESKTOP",
     lang: "bash",
-    code: `# MoteBench 与终端版共用同一份配置
+    code: `# MoteBench 与终端版共用配置、凭据与双层记忆
 ~/.config/mote/config.json        # 模型、规则、技能与 MCP
 ~/.config/mote/credentials.json   # 凭据，0600 权限
+~/.config/mote/memories.json      # 全局个人记忆（projects/ 下保存项目隔离记忆）
 
 # 可选：用自己构建的 mote 覆盖内置 runtime
 MOTE_BENCH_MOTE=/path/to/mote`,

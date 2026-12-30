@@ -41,9 +41,9 @@ export const ENTRIES = [
     title: "终端 TUI",
     desc: "完整的交互界面：流式思考、工具时间线、计划看板、审批与提问、@ 文件引用与图片附件。",
     points: [
-      "审批模式 auto · yolo · plan（只读）",
-      "/goal 写入验收命令，失败时带着错误继续修复",
-      "/rewind 先预览文件差异，再恢复快照",
+      "审批模式 auto · yolo（--yolo）· plan（只读）",
+      "/goal 写入验收命令，/btw 零上下文污染旁路提问",
+      "/undo · /redo 无损步进撤销与 /rewind 快照回退",
     ],
     link: "/docs/tui/",
     linkLabel: "浏览 TUI 命令",
@@ -77,9 +77,9 @@ export const ENTRIES = [
     title: "MoteBench",
     desc: "原生桌面工作台。内置 Mote 内核，每个工作区独立拉起只监听 127.0.0.1 的 mote serve。",
     points: [
-      "多标签会话、Git、文件编辑器与 PTY 终端",
-      "技能、MCP、规则与定时任务可视化配置",
-      "与终端版共用同一份配置与会话存储",
+      "Goal 目标验收卡片、顶栏跨工作区待处理收件箱",
+      "多标签会话、Git、文件编辑器、Worktree 补丁恢复与 PTY 终端",
+      "项目级与全局双层记忆、技能、MCP、规则与定时任务可视化配置",
     ],
     link: "/docs/desktop/",
     linkLabel: "阅读 MoteBench 指南",
@@ -231,7 +231,7 @@ const STAGES = [
   {
     key: "SNAPSHOT",
     title: "快照回退",
-    desc: "写文件前记录快照；/rewind 先预览差异，全部恢复后才移动会话分支。",
+    desc: "写文件前记录快照；支持 /undo · /redo 无损步进撤销，/rewind 先预览差异再移动会话分支。",
   },
 ];
 
@@ -278,8 +278,8 @@ export const SCENARIOS = [
     arg: "npm install left-pad",
     hint: "读过网页之后",
     steps: [
-      ["warn", "本轮含不可信输出 → 升级为 ask"],
-      ["ask", "yolo 模式下同样需要确认"],
+      ["warn", "本轮含不可信输出 → auto 下升级为 ask"],
+      ["ask", "跨源外发或执行命令需你确认"],
       ["skip", "等待审批"],
       ["skip", "Shell 副作用不在回退范围"],
     ],
@@ -534,7 +534,7 @@ export function homeBody({ codePanes }) {
 
       <div class="trust-facts" data-reveal>
         <div><span class="mono">WORKTREE</span><strong>后台子代理在隔离工作树中改动</strong><p>从 HEAD 创建 detached worktree，审查摘要后再合并，主工作区不被触碰。</p></div>
-        <div><span class="mono">PROTECTED</span><strong>Git 元数据与凭据受保护</strong><p>直接写入 .git、读取敏感文件与凭据，切换到 yolo 也要重新审批。</p></div>
+        <div><span class="mono">PROTECTED</span><strong>默认护栏与可控解锁</strong><p>auto 与 plan 下严格拦截 .git 元数据写入与敏感凭据读取；显式开启 --yolo 解锁完全宿主访问，仍保留毁灭性抹除黑名单与 deny/ask 规则。</p></div>
         <div><span class="mono">AUDIT</span><strong>每个决定都有记录</strong><p>审批、权限判断与宿主操作写入本地审计，可用 mote audit 或 API 查询。</p></div>
       </div>
     </div>

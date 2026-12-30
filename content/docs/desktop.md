@@ -3,7 +3,7 @@ title: MoteBench 指南
 description: 原生桌面工作台的安装、界面导航、会话与代码工作流、扩展配置、快捷键与打包架构。
 group: 桌面工作台
 en: MOTEBENCH
-updated: 2026-12-26
+updated: 2026-12-30
 ---
 
 MoteBench {{benchVersion}} 内置 Mote {{moteVersion}}。最多同时打开 5 个会话标签页。打开第 6 个时，工作台会关闭最久未使用的标签页。右键点击要保留的标签，选择「关闭其他标签页」即可集中处理当前任务。
@@ -25,14 +25,15 @@ MoteBench 是面向开发者的原生 Agent 桌面工作台：以 [Mote](/docs/a
 | --- | --- |
 | 最左导航轨 | 会话、工作区搜索；分隔线之后是技能与 MCP、规则、自动化任务快捷入口；底部是主题切换与设置 |
 | 左侧边栏 | 工作区切换、新建任务、会话列表（分组 / 搜索 / 右键）或工作区搜索 |
-| 顶部栏 | 会话标签页与新建 `+`；右侧只保留当前分支、集成终端、工具面板开关与命令面板 |
+| 顶部栏 | 会话标签页与新建 `+`；右侧提供跨工作区全局待处理收件箱（PendingInbox）、当前分支、集成终端、工具面板开关与命令面板 |
 | 右侧工具面板 | 五个页签：Context（上下文 / 用量 / 计划 / 检查点）、Changes（Git / 会话快照 Diff）、Files（文件树 + 编辑器）、Artifacts（产物）、Agents（子代理） |
 | 底部状态栏 | 工作区与工作树标记、Git 分支与变更数、信任状态、会话累计输入 / 输出 token 与费用、连接状态、当前 Mote 版本 |
 
 ## 对话与任务
 
-- **多标签会话**：跨工作区多标签、草稿页、后台任务完成与待审批提醒、系统通知和 Dock 角标；切换标签自动恢复会话与草稿。
-- **完整事件流**：`thinking_delta`、`text_delta`、工具调用、流式命令输出、计划更新、用量、审批与提问实时呈现；SSE 断线自动重连，游标过期时触发 `resync` 快照。
+- **多标签会话与全局待处理收件箱**：跨工作区多标签、草稿页、后台任务完成与待审批提醒、系统通知和 Dock 角标；顶栏收件箱汇总所有活跃工作区的待审批操作与待回答问题，支持行内直接批准或一键跳转到来源会话。
+- **自主目标验收（Goal）**：在输入框开启目标模式，设定验证命令（如 `go test ./...`）、最大轮数与费用上限；卡片与 Context 面板实时展示轮次进度、验证输出与恢复状态，旧内核自动平滑降级。
+- **完整事件流**：`thinking_delta`、`text_delta`、工具调用、流式命令输出、计划更新、后台子代理提醒、用量、审批与提问实时呈现；SSE 断线自动重连，游标过期时触发 `resync` 快照。
 - **队列与插话**。运行时选择「排队」安排下一轮，或用「插话」补充当前要求。撤回排队消息不会中断正在执行的任务。
 - **审批与提问卡片**：`approval_required` 展示工具、风险级别、原因与 Diff / 参数预览，支持拒绝、允许一次、本会话始终允许；`ask_required` 支持单选、多选、自定义输入与多问题结构。
 - **计划看板**：`update_plan` 实时步骤进度条，可展开清单。
@@ -58,7 +59,7 @@ MoteBench 是面向开发者的原生 Agent 桌面工作台：以 [Mote](/docs/a
 ### 工作区搜索与隔离任务
 
 - **工作区搜索**：文件名 + 文本内容搜索，结果一键在编辑器打开；命令面板与侧栏搜索共用该能力。
-- **隔离 Worktree**：一句话从最新提交创建 `mote/<slug>` 分支与 worktree 工作区，任务互不干扰。
+- **隔离 Worktree 与补丁恢复**：一句话从最新提交创建 `mote/<slug>` 分支与 worktree 工作区，任务互不干扰；子代理在隔离工作树中产生的改动可在右侧 Agents 面板查看基线提交、重启恢复状态，并一键复制或导出统一 Diff 补丁。
 - **SQLite 检查点**：独立于 Mote 快照的额外安全网，支持手动保存、预览 Diff 与恢复；恢复前自动留存当前状态。
 - **内置 Terminal**：多标签 PTY（xterm.js + FitAddon），可拖拽高度、最大化；关闭抽屉后会话保持存活。
 
@@ -68,10 +69,10 @@ MoteBench 是面向开发者的原生 Agent 桌面工作台：以 [Mote](/docs/a
 
 可视化编辑 DeepSeek、OpenAI、Anthropic 适配器与任意 OpenAI 兼容端点；模板预填、模型建议；API Key 只写入 `credentials.json`（0600），界面永不回显，密钥留空保持原值；支持真实连通性测试（返回延迟、状态与端点）与默认模型切换。配置与 `mote login` / CLI 共享。
 
-### Rules、Skills 与 MCP
+### Rules、记忆、Skills 与 MCP
 
-- **全局规则**：写入 `~/.config/mote/AGENTS.md`，并自动接入 `agent.system_prompt_file`，对所有工作区生效。
-- **工作区规则**：编辑 `MOTE.md`、`AGENTS.md`、`AGENTS.override.md` 或 `CLAUDE.md`，带 32 KB 预算进度、加载顺序说明与信任状态提示。
+- **全局与按路径规则**：全局规则写入 `~/.config/mote/AGENTS.md`（自动接入 `agent.system_prompt_file`）；受信任工作区除 `MOTE.md`、`AGENTS.md`、`AGENTS.override.md`、`CLAUDE.md`（32 KB 预算）外，还自动加载 `~/.config/mote/rules/*.md` 与 `.mote/rules/*.md`、`.agents/rules/*.md`、`.claude/rules/*.md`（支持 `paths:` / `globs:` 前置元数据按访问路径按需注入）以及 `.mote/hooks.json` 声明式生命周期钩子。
+- **项目级与全局双层记忆**：Memories 面板支持在「当前项目」（`~/.config/mote/projects/<key>/memories.json`，按 Git 主仓根隔离且同仓多 Worktree 自动共享、不污染工作区 Git）与「全局个人」（`~/.config/mote/memories.json`，跨项目共享）之间切换管理；对话回复底部的记忆反馈条同样支持按作用域就地修改或忘记。
 - **Skills**：扫描 Mote 实际加载的内置（`pdf` / `docx` / `xlsx` / `pptx`）、用户 / 共享 / 配置 / 工作区技能；支持搜索、筛选、新建、编辑（自动生成 frontmatter）、删除、将共享技能复制到个人库，并附带自定义命令浏览与复制。
 - **MCP Servers**：结构化添加 / 编辑 / 删除（stdio / http / sse）、启用开关、Required / Deferred / Require confirmation、超时、实时连接状态与工具数量，保留 `env` / `headers` 等手写字段。
 - **共享运行环境**：内置 Mote 运行时 启动后会在后台准备共享 Python / Node 环境，内置文档技能开箱即用；`rg`、`fd` 与 `agent-browser` 随安装包分发并注入 `PATH` 与 `MOTE_TOOLS_DIR`。

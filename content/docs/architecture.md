@@ -3,7 +3,7 @@ title: 架构与安全
 description: Mote 的双模架构、模块职责、一轮请求的执行过程、当前能力、安全边界与验证范围。
 group: 接入与部署
 en: ARCHITECTURE & SECURITY
-updated: 2026-12-26
+updated: 2026-12-30
 ---
 
 Mote 面向两个工作场景：Coding 用户要能读仓库、局部修改、运行验证、查看差异并回退；Cloud Web 用户要能上传业务材料、调研、分析、生成可验证的文档，并在断线后取回结果。两者共享执行循环、模型、审批、追踪与会话。
@@ -18,7 +18,7 @@ Mote 面向两个工作场景：Coding 用户要能读仓库、局部修改、�
 | 嵌入 | `pkg/mote`、`sdk/python`、`sdk/typescript` | Go SDK；Python 同步 / 异步 HTTP、子进程 RPC 与网关客户端；TypeScript HTTP/SSE、RPC 与网关客户端 |
 | 组装 | `internal/core/runtime` | 解析配置、装配工具和扩展、管理模型、子 Agent 与共享运行环境 |
 | 执行 | `internal/core/engine`、`internal/llm` | 多步调用、策略判断、审批、上下文、追踪与回退 |
-| 能力 | `internal/tools`、`internal/mcp`、`internal/plugins`、`internal/skills`、`internal/runtimeenv` | 本地工具、远程工具、MoeJS 扩展、内置与外部技能、共享 Python/Node 运行环境与工具目录解析 |
+| 能力 | `internal/tools`、`internal/memory`、`internal/mcp`、`internal/plugins`、`internal/skills`、`internal/instructions`、`internal/runtimeenv` | 本地编码与常驻 `LSPPool`、双层持久记忆、远程 MCP、MoeJS 插件与 `hooks.json` 命令钩子、技能、按路径规则指令与共享 Python/Node 运行环境 |
 | 边界与存储 | `internal/security`、`internal/sandbox`、`internal/store` | 工作区信任、子进程沙箱、审计、内存或 SQLite |
 | 平台控制面（可选） | `platform/gateway`、`cmd/mote-gateway` | 登录 / RBAC、会话归属、配额、SSE / 审批代理、对象存储与签名 URL、每工作区 Docker 容器 / 卷运行器 |
 
@@ -39,7 +39,7 @@ Mote 面向两个工作场景：Coding 用户要能读仓库、局部修改、�
 
 | 领域 | 当前可用 |
 | --- | --- |
-| Coding | 读写、搜索、Git、多文件补丁、按文件或代码块撤销、带冲突检测的回退、持久输入历史与外部编辑器、`/transcript` 阅读态、`/settings`、TUI 统一底部状态栏（模式 / 模型 / 目录与分支 / 后台与子代理徽标 / 上下文占比与 token 用量，窄屏渐进降级）；内置编辑每个文件限 8 MiB |
+| Coding | 读写（含智能引号 / 行尾空白容错回退）、搜索、常驻增量 `LSPPool` 诊断、`repo_map`、`project_check`、Git、多文件补丁、无损 `/undo` + `/redo`、按代码块撤销、带冲突检测的 `/rewind`、`/btw` 零污染旁路提问、`/plan edit` 外部编辑器改计划、持久输入历史、`/transcript` 阅读态、`/settings` 与统一底部状态栏；内置编辑单文件限 8 MiB |
 | 命令 | 前台输出事件、后台交互管道、Unix PTY、分页日志、超时和退出状态 |
 | 调度 | 异步执行、同会话 FIFO 队列（revision、编辑 / 撤回 / 清空、晋升 `promoted_id`）、统一提交决策 `SubmitInput`、幂等键、`turn_start.user_message_id`、持久化重放、未领取任务恢复 |
 | 隔离 | 本地文件工具、macOS / Linux 默认要求 OS 子进程沙箱；Windows 明确不提供原生沙箱；子代理工作树审查与合并；外部域名 allow / deny 与不可信输出后的执行 / 出口审批 |
@@ -47,13 +47,13 @@ Mote 面向两个工作场景：Coding 用户要能读仓库、局部修改、�
 | 办公 | 网页搜索、抓取、外部 agent-browser（会话隔离、截图与下载产物交付）、内置 `pdf` / `docx` / `xlsx` / `pptx` 技能（含只读解析脚本）、CSV / XLSX / PDF 分析、可选办公生成 MCP（DOCX、PPTX、PNG 图表与带公式图表的 XLSX 月结报告） |
 | Web | 会话、审批、纠偏、重连、可选文件栏、上传、挂载文件注册、文本预览、按 ID 下载不可变产物；`GET /api/v1/skills` 每次请求重新发现技能并刷新提示；独立网关提供多租户 / 角色、签名直传下载、产物归档与 Docker 工作区隔离 |
 | 内核 | 多步循环、取消、Steer、结构化自动压缩（熔断、checkpoint 重注、保留当前任务与最近完整 exchange）、Unicode token 估算与校准、稳定 System / 工具前缀与缓存观测、工具结果预算与持久化替换、子 Agent、审批 provenance；系统提示由工具元数据生成 `<tools>` / `<tool_rules>`，项目指令、技能与运行环境使用独立标签区段，并在重载、技能刷新与指令更新后重建；`tool_search` 激活按会话保持 |
-| 扩展 | SKILL.md、内置文档技能物化到 `<data_dir>/builtin-skills/<version>`（同名用户 / 工作区技能可覆盖；`<available_skills>` 目录带使用策略、转义、排序与 16 KiB 预算）、资源读取、MCP 延迟工具与远程 OAuth 2.1、JS/TS 工具与钩子、插件冲突检测及重载失败保留旧版 |
+| 扩展 | SKILL.md、内置文档技能物化到 `<data_dir>/builtin-skills/<version>`、项目级与全局双层记忆（`<project_memory>` / `<personal_memory>`）、按路径匹配的 `rules/*.md`、MCP 资源 / 提示模板 / 延迟工具与远程 OAuth 2.1、`.mote/hooks.json` 声明式生命周期命令钩子及 MoeJS 插件宿主 |
 
 ## 安全模型
 
 把安全检查放在工具执行之前，而不是事后过滤：
 
-- **审批模式与规则**：`auto` / `yolo` 与只读 `plan`；deny › ask › allow；受保护路径与敏感文件始终审批。详见 [配置、信任与沙箱](/docs/configuration/)。
+- **审批模式与规则**：默认 `auto` 与只读 `plan` 严格保护 `.git` 元数据与敏感凭据；显式 `--yolo`（`--dangerously-skip-permissions`）开启完全宿主访问（仅保留毁灭性系统抹除黑名单与显式 `deny` / `ask` 规则）。详见 [配置、信任与沙箱](/docs/configuration/)。
 - **OS 子进程沙箱**：macOS Seatbelt、Linux bubblewrap + prlimit；未满足 `require` 时拒绝受保护命令，而不是静默降级。
 - **污点传播**：网页、搜索、浏览器、MCP、插件、技能资源与脚本输出进入当前轮次后，后续执行与外部访问重新审批。
 - **凭据卫生**：API Key 存于 `credentials.json`（0600）；日志、事件、追踪与审计尽力脱敏；输出流对可能的凭据片段做缓冲判定。

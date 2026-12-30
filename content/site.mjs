@@ -1,7 +1,7 @@
 // Shared site metadata. Imported by build scripts and templates.
 
 // A Git tag can precede the downloadable release. Track the two separately.
-const moteVersion = "2.4.4";
+const moteVersion = "2.5.0";
 const downloadVersion = moteVersion;
 const benchVersion = moteVersion;
 export const SITE = {

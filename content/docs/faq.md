@@ -3,7 +3,7 @@ title: 常见问题
 description: 关于 Mote 与 MoteBench 的关系、平台支持、版本选择、模型、沙箱、源码许可、MoteBench 获取方式与多租户部署的常见疑问。
 group: 参考
 en: FAQ
-updated: 2026-12-26
+updated: 2026-12-30
 ---
 
 ## Mote 和 MoteBench 是什么关系？
@@ -40,7 +40,7 @@ MoteBench 当前版本为 **{{benchVersion}}**，已通过 GitHub Release 发布
 
 ## 支持哪些模型？
 
-内置适配 DeepSeek、OpenAI、Anthropic，以及任意 OpenAI 兼容端点。通过 `mote login`、MoteBench 的 Providers 面板或 `config.json` 的 `profiles` 配置；用 `api_key_env` 指定环境变量名，实际密钥保存在 `~/.config/mote/credentials.json`（0600）。不同会话可以使用不同模型与推理强度。
+内置适配 DeepSeek、OpenAI（Chat Completions 与原生 Responses）、Anthropic、Google Gemini，以及任意 OpenAI 兼容端点，并支持配置故障自动切换的 `fallback` 备用模型。通过 `mote login`、MoteBench 的 Providers 面板或 `config.json` 的 `profiles` 配置；用 `api_key_env` 指定环境变量名，实际密钥保存在 `~/.config/mote/credentials.json`（0600）。不同会话与子代理可以使用不同供应商、模型与推理强度。
 
 ## 它和“聊天框 + 复制粘贴”有什么区别？
 

@@ -3,7 +3,7 @@ title: Go、Python 与 TypeScript SDK
 description: 在 Go 进程中直接嵌入 Mote 运行时，或用 Python / TypeScript 的 HTTP、SSE、子进程 RPC 与网关客户端驱动同一套会话引擎。
 group: 接入与部署
 en: GO · PYTHON · TYPESCRIPT SDK
-updated: 2026-12-26
+updated: 2026-12-30
 ---
 
 三种嵌入方式：**Go SDK** 把运行时装进同一个进程；**Python SDK** 通过 `mote serve` 的 HTTP/SSE 接口，或把 `mote rpc` 作为子进程启动；**TypeScript SDK** 零运行时依赖，覆盖 HTTP/SSE、子进程 RPC 与网关客户端。安装仓库中的 SDK 时，请使用与内核相同的标签，避免混用主分支和旧版二进制。
